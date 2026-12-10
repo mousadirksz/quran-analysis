@@ -63,6 +63,7 @@ counted but do not by themselves make the run fail.
 import argparse
 import csv
 import difflib
+import gzip
 import json
 import random
 import re
@@ -997,6 +998,117 @@ def riwayat_readers(cur, args):
     return f"{total} riwayat from {qurra} qurra, {loaded} of them compared here"
 
 
+def lane_attached(cur):
+    """Whether main() found lane.db beside the database and attached it."""
+    return any(r[1] == "lane" for r in cur.execute("PRAGMA database_list"))
+
+
+def lane_sources():
+    """parse_lane's readers, with their refusals turned into a failed check
+    instead of ending the whole run."""
+    import parse_lane
+    try:
+        return parse_lane, parse_lane.read_roots(), parse_lane.read_review()
+    except SystemExit as exc:
+        raise Failed(str(exc))
+
+
+@check("Lane's Lexicon: roots and entries")
+def lane_layer(cur, args):
+    """lane.db holds the text and quran.db the root articles, so the two files
+    must describe the same lexicon: every entry under a root that exists, and
+    every root counting the entries lane.db has for it.
+
+    Freshness first, because the two are written by one script but committed
+    as two files: lane.db records the hash of each source it was built from,
+    and a source that has changed since means lane.db answers from the old
+    one. Then the pages, which are derived rather than copied (see
+    parse_lane.py): an entry cannot end before it begins, and the Supplement
+    starts on page 2983, so an entry of one part with a page of the other has
+    been put in the wrong part."""
+    require_tables(cur, "lane_roots", "lane_root_map")
+    if not lane_attached(cur):
+        raise Skipped("lane.db is not beside the database")
+    parse_lane, roots, _ = lane_sources()
+    meta = dict(cur.execute("SELECT key, value FROM lane.lane_meta"))
+    stale = [p.name for p in (parse_lane.ROOTS_SRC, parse_lane.ENTRIES_SRC, parse_lane.REVIEW)
+             if meta.get("source " + p.name) != parse_lane.sha256(p)]
+    if stale:
+        raise Failed("lane.db was built from another version of %s; run parse_lane.py"
+                     % ", ".join(stale))
+    expect(cur.execute("SELECT COUNT(*) FROM lane_roots").fetchone()[0], len(roots),
+           "lane_roots rows against sources/lane_roots.tsv")
+    with gzip.open(parse_lane.ENTRIES_SRC, "rt", encoding="utf-8") as fh:
+        source_entries = sum(1 for _ in fh)
+    expect(cur.execute("SELECT COUNT(*) FROM lane.lane_entries").fetchone()[0],
+           source_entries, "lane_entries rows against sources/lane_entries.jsonl.gz")
+    expect_none(cur, "entry under a root that lane_roots does not have",
+                "SELECT nodeid FROM lane.lane_entries e WHERE NOT EXISTS"
+                " (SELECT 1 FROM lane_roots r WHERE r.lane_id = e.lane_id)")
+    expect_none(cur, "root whose n_entries is not what lane.db holds",
+                "SELECT r.lane_id, r.n_entries, COUNT(e.id) FROM lane_roots r"
+                " LEFT JOIN lane.lane_entries e ON e.lane_id = r.lane_id"
+                " GROUP BY r.lane_id HAVING r.n_entries <> COUNT(e.id)")
+    expect_none(cur, "root pages not those of its entries",
+                "SELECT r.lane_id, r.page, r.page_end FROM lane_roots r"
+                " JOIN lane.lane_entries e ON e.lane_id = r.lane_id GROUP BY r.lane_id"
+                " HAVING r.page <> MIN(e.page) OR r.page_end <> MAX(e.page_end)")
+    expect_none(cur, "entry ending before it begins, or outside the lexicon",
+                "SELECT nodeid, page, page_end FROM lane.lane_entries"
+                " WHERE page < 1 OR page > page_end OR page_end > ?",
+                (parse_lane.LAST_PAGE,))
+    expect_none(cur, "entry in the wrong part for its page",
+                "SELECT nodeid, supplement, page FROM lane.lane_entries"
+                " WHERE (supplement = 1) <> (page >= ?)",
+                (parse_lane.SUPPLEMENT_FIRST_PAGE,))
+    expect_none(cur, "unknown entry kind",
+                "SELECT DISTINCT kind FROM lane.lane_entries WHERE kind NOT IN ('entry', 'pointer')")
+    entries = cur.execute("SELECT COUNT(*) FROM lane.lane_entries").fetchone()[0]
+    empty = cur.execute("SELECT COUNT(*) FROM lane.lane_entries WHERE text = ''").fetchone()[0]
+    bare = cur.execute("SELECT COUNT(*) FROM lane_roots WHERE n_entries = 0").fetchone()[0]
+    return (f"{entries:,} entries under {len(roots):,} root articles, lane.db built from "
+            f"the sources on disk; {bare} articles have no entry of their own and "
+            f"{empty} entry has no text beyond its headword")
+
+
+@check("Lane's Lexicon: root links")
+def lane_links(cur, args):
+    """lane_root_map must be exactly what the linking rules and
+    lane_root_review.tsv give for the corpus roots of this database.
+
+    Recomputed here rather than sampled, because the table is small and the
+    failure it guards against is quiet: a corpus root that loses its link
+    still has a table full of plausible rows around it. parse_lane.py refuses
+    to build when a root is linked by nothing and decided by nobody; this
+    catches a database that was built before such a change, and a review
+    file edited since."""
+    require_tables(cur, "lane_roots", "lane_root_map", "corpus")
+    parse_lane, roots, review = lane_sources()
+    corpus_roots = {r[0] for r in cur.execute(
+        "SELECT DISTINCT root_ar FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''")}
+    try:
+        wanted = parse_lane.link_roots(roots, corpus_roots, review)
+    except SystemExit as exc:
+        raise Failed(str(exc))
+    stored = {(r, i): m for r, i, m in cur.execute(
+        "SELECT root_ar, lane_id, match FROM lane_root_map")}
+    if stored != wanted:
+        missing = sorted(set(wanted.items()) - set(stored.items()))
+        extra = sorted(set(stored.items()) - set(wanted.items()))
+        raise Failed("lane_root_map does not follow the rules and the review file "
+                     "(%d rows missing, %d too many, e.g. %s); run parse_lane.py"
+                     % (len(missing), len(extra), (missing or extra)[0]))
+    linked = {r for r, _ in stored}
+    by_match = Counter(m for m in stored.values())
+    without = len(corpus_roots - linked)
+    return ("%s of %s corpus roots have an article, in %s links (%s); the other %d "
+            "carry a reason in lane_root_review.tsv"
+            % (format(len(linked), ","), format(len(corpus_roots), ","),
+               format(len(stored), ","),
+               ", ".join("%s %s" % (m, format(by_match[m], ","))
+                         for m in parse_lane.MATCHES if by_match[m]), without))
+
+
 def quoted_words(text, verses, extra=None):
     """Every Arabic word a book quotes beside a verse reference, checked.
 
@@ -1122,6 +1234,85 @@ DOC_FIGURES = [
 # table write the names three ways: docs/hafs-warsh.md is generated and uses
 # the bare code, README the plain transliteration, BEVINDINGEN the one with
 # diacritics. A figure is checked wherever any of them matches.
+def lane_figures(cur):
+    """The figures README and SOURCES quote about Lane's Lexicon, registered
+    like DOC_FIGURES; only when lane.db is attached, since half of them are
+    counted there. Three are not in any table: how many review rows name a
+    'See Supplement' run, and the phrase-order counts, which parse_lane
+    recomputes from the source the way `analyses.py lane` prints them."""
+    import parse_lane
+    with parse_lane.REVIEW.open(encoding="utf-8") as fh:
+        in_runs = sum(1 for row in csv.DictReader(fh, delimiter="\t")
+                      if row["oordeel"] == "geen" and "See Supplement" in row["reden"])
+    verses = cur.execute("SELECT surah, text_ar FROM verses ORDER BY surah, ayah").fetchall()
+    po = parse_lane.phrase_order(parse_lane.read_entries(), verses)
+    rooted = ("SELECT COUNT(*) FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''")
+    without = ("SELECT COUNT(*) FROM (SELECT DISTINCT root_ar FROM corpus WHERE root_ar"
+               " IS NOT NULL AND root_ar <> '' EXCEPT SELECT root_ar FROM lane_root_map)")
+    figures = [
+        ("lane entries", "SELECT COUNT(*) FROM lane.lane_entries", [
+            r"Lexicon\*, ([\d.,]+) entries under",
+            r"table `lane_entries` — ([\d.,]+) rows"]),
+        ("lane root articles", "SELECT COUNT(*) FROM lane_roots", [
+            r"entries under ([\d.,]+) root articles",
+            r"Table `lane_roots` — ([\d.,]+) rows"]),
+        ("lane Supplement articles", "SELECT COUNT(*) FROM lane_roots WHERE supplement = 1", [
+            r"article in the Supplement \(([\d.,]+) of them\)"]),
+        ("lane articles without entries", "SELECT COUNT(*) FROM lane_roots WHERE n_entries = 0", [
+            r"used only for the ([\d.,]+) articles that have no entry"]),
+        ("lane_root_map rows", "SELECT COUNT(*) FROM lane_root_map", [
+            r"Table `lane_root_map` — ([\d.,]+) rows"]),
+        ("corpus roots with a Lane article", "SELECT COUNT(DISTINCT root_ar) FROM lane_root_map", [
+            r"Of the [\d.,]+ roots in `corpus`, ([\d.,]+) have an article",
+            r"count of\s+roots: ([\d.,]+) of the"]),
+        ("corpus roots, beside Lane", "SELECT COUNT(DISTINCT root_ar) FROM corpus"
+                                      " WHERE root_ar IS NOT NULL AND root_ar <> ''", [
+            r"Of the ([\d.,]+) roots in `corpus`",
+            r"roots: [\d.,]+ of the ([\d.,]+) roots have an article"]),
+        ("corpus roots without a Lane article", without, [
+            r"The other ([\d.,]+) have a\s+row in `lane_root_review.tsv`",
+            r"That is [\d.,]+ of the ([\d.,]+) roots\s+without an article",
+            r"has one; [\d.,]+ of the\s+([\d.,]+) corpus roots without an article"]),
+        ("roots without an article in a See Supplement run", in_runs, [
+            r"That is ([\d.,]+) of the [\d.,]+ roots\s+without an article",
+            r"has one; ([\d.,]+) of the\s+[\d.,]+ corpus roots without an article"]),
+        ("stems under a root with a Lane article",
+         "SELECT COUNT(*) FROM corpus WHERE root_ar IN (SELECT root_ar FROM lane_root_map)", [
+            r"roots carry ([\d.,]+) of the [\d.,]+ stems"]),
+        ("stems with a root, beside Lane", rooted, [
+            r"roots carry [\d.,]+ of the ([\d.,]+) stems",
+            r"carry [\d.,]+ of the ([\d.,]+) stems that\s+have a root"]),
+        ("stems under a root without a Lane article",
+         rooted + " AND root_ar NOT IN (SELECT root_ar FROM lane_root_map)", [
+            r"they carry ([\d.,]+) of the [\d.,]+ stems that\s+have a root"]),
+        ("lane pointer entries", "SELECT COUNT(*) FROM lane.lane_entries WHERE kind = 'pointer'", [
+            r"`pointer` for the ([\d.,]+) entries"]),
+        ("lane letter articles",
+         "SELECT COUNT(*) FROM lane.lane_entries WHERE itype = 'alphabetical letter'", [
+            r"`alphabetical letter` for the ([\d.,]+) articles"]),
+        ("lane entries with a suffixed id",
+         "SELECT COUNT(*) FROM lane.lane_entries WHERE nodeid LIKE 'n%-%'", [
+            r"gives ([\d.,]+) entries the\s+id of the entry before"]),
+        ("rebuilt phrases", po["rebuilt"], [
+            r"There are ([\d.,]+) places where an\s+arrowed word"]),
+        ("rebuilt phrases that quote the Quran", po["edition"] + po["perseus"] + po["both"], [
+            r"Of the ([\d.,]+) that\s+quote the Quran"]),
+        ("rebuilt phrases in the mushaf's order", po["edition"], [
+            r"the edition's order is the mushaf's in ([\d.,]+)"]),
+        ("rebuilt phrases in the other order", po["perseus"], [
+            r"the mushaf's in [\d.,]+ and\s+the other order in ([\d.,]+)"]),
+    ]
+    for match in parse_lane.MATCHES:
+        links, roots = cur.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT root_ar) FROM lane_root_map WHERE match = ?",
+            (match,)).fetchone()
+        figures.append(("lane_root_map %s links" % match, links,
+                        [r"\| `%s` \| ([\d.,]+) \| [\d.,]+ \|" % match]))
+        figures.append(("lane_root_map %s roots" % match, roots,
+                        [r"\| `%s` \| [\d.,]+ \| ([\d.,]+) \|" % match]))
+    return figures
+
+
 PAIR_NAMES = {"hafs": ("hafs", "Hafs", "Ḥafṣ"),
               "warsh": ("warsh", "Warsh", "Warsh"),
               "qaloon": ("qaloon", "Qaaloon", "Qālūn"),
@@ -1275,6 +1466,12 @@ def schema_documentation(cur, args):
     objects = [(r[0], r[1]) for r in cur.execute(
         "SELECT name, type FROM sqlite_master WHERE type IN ('table','view')"
         " AND name NOT LIKE 'sqlite_%'")]
+    # lane.db's tables are this repository's too, and documented in the same
+    # README; their names carry a lane_ prefix, so none collides with one here
+    if lane_attached(cur):
+        objects += [(r[0], r[1]) for r in cur.execute(
+            "SELECT name, type FROM lane.sqlite_master WHERE type IN ('table','view')"
+            " AND name NOT LIKE 'sqlite_%'")]
     unnamed, undocumented = [], []
     for name, kind in sorted(objects):
         if name not in quoted:
@@ -1468,6 +1665,8 @@ def document_figures(cur, args):
             docs[name] = path.read_text(encoding="utf-8")
 
     checks = list(DOC_FIGURES)
+    if lane_attached(cur):
+        checks += lane_figures(cur)
     totaal_gestapeld = sum(1 for ta, tb in cur.execute(
         "SELECT translit_a, translit_b FROM riwaya_diff WHERE kind='farsh'")
         if _stacked(ta, tb))
@@ -1694,6 +1893,12 @@ def main():
     if not db.exists():
         sys.exit(f"{db} does not exist; build it first with build.py")
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    # lane.db carries the text of Lane's Lexicon beside quran.db (see
+    # parse_lane.py); attached, its checks and its documented columns run
+    # with the rest, and without it they are skipped
+    lane = db.parent / "lane.db"
+    if lane.exists():
+        con.execute("ATTACH DATABASE ? AS lane", (f"file:{lane}?mode=ro",))
     cur = con.cursor()
 
     passed = warned = failed = skipped = 0

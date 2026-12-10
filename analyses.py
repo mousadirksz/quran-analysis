@@ -558,6 +558,11 @@ def dekking(c):
     print("    %6s van die roots heeft een wujuh-ingang (%.1f%%)"
           % (format(wr, ","), wr / one(c, "SELECT COUNT(DISTINCT root_ar) FROM corpus"
                                           " WHERE root_ar IS NOT NULL") * 100))
+    if c.execute("SELECT 1 FROM sqlite_master WHERE name = 'lane_root_map'").fetchone():
+        lr = one(c, "SELECT COUNT(DISTINCT root_ar) FROM lane_root_map")
+        print("    %6s van die roots heeft een artikel in Lane (%.1f%%; zie `lane`)"
+              % (format(lr, ","), lr / one(c, "SELECT COUNT(DISTINCT root_ar) FROM corpus"
+                                              " WHERE root_ar IS NOT NULL") * 100))
 
     print("\n  Waar helemaal geen laag voor is:")
     for line in ("een vertaling van de Qoeraan (de glossen zijn woord-voor-woord",
@@ -694,6 +699,57 @@ def mushaf(c):
     print("    te lezen.")
 
 
+def lane(c):
+    """Lane's Lexicon: which corpus roots it covers, and how far the edition's
+    word order holds where it rebuilt a phrase (see parse_lane.py)."""
+    import parse_lane
+    head("Lane's Lexicon: dekking van de wortels en de woordvolgorde")
+    present = {r[0] for r in c.execute("SELECT name FROM sqlite_master")}
+    if not {"lane_roots", "lane_root_map"} <= present:
+        print("  lane_roots ontbreekt: draai eerst parse_lane.py")
+        return
+    roots = one(c, "SELECT COUNT(*) FROM lane_roots")
+    supp = one(c, "SELECT COUNT(*) FROM lane_roots WHERE supplement = 1")
+    entries = one(c, "SELECT SUM(n_entries) FROM lane_roots")
+    print("  %s wortelkoppen, waarvan %s in het Supplement; %s lemma's"
+          % (format(roots, ","), format(supp, ","), format(entries, ",")))
+
+    corpus = one(c, "SELECT COUNT(DISTINCT root_ar) FROM corpus"
+                    " WHERE root_ar IS NOT NULL AND root_ar <> ''")
+    linked = one(c, "SELECT COUNT(DISTINCT root_ar) FROM lane_root_map")
+    print("\n  %s van %s corpuswortels hebben een artikel (%.1f%%), gekoppeld als:"
+          % (format(linked, ","), format(corpus, ","), linked / corpus * 100))
+    for match in parse_lane.MATCHES:
+        n = one(c, "SELECT COUNT(DISTINCT root_ar) FROM lane_root_map WHERE match = ?", (match,))
+        print("    %-13s %5s" % (match, format(n, ",")))
+    two = one(c, "SELECT COUNT(*) FROM (SELECT root_ar FROM lane_root_map"
+                 " GROUP BY root_ar HAVING COUNT(*) > 1)")
+    both_parts = one(c, "SELECT COUNT(*) FROM (SELECT root_ar FROM lane_root_map m"
+                        " JOIN lane_roots r USING (lane_id) GROUP BY root_ar"
+                        " HAVING COUNT(*) > 1 AND MIN(r.supplement) = 0 AND MAX(r.supplement) = 1)")
+    print("  %s wortels hebben meer dan één artikel: %s in hoofdtekst én Supplement,"
+          " %s waar de editie dezelfde wortel twee keer als kop heeft"
+          % (format(two, ","), format(both_parts, ","), format(two - both_parts, ",")))
+    stems = one(c, "SELECT COUNT(*) FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''")
+    covered = one(c, "SELECT COUNT(*) FROM corpus WHERE root_ar IN"
+                     " (SELECT root_ar FROM lane_root_map)")
+    print("  %s van %s segmenten met een wortel (%.2f%%) vallen onder een wortel met een artikel"
+          % (format(covered, ","), format(stems, ","), covered / stems * 100))
+
+    verses = c.execute("SELECT surah, text_ar FROM verses ORDER BY surah, ayah").fetchall()
+    po = parse_lane.phrase_order(parse_lane.read_entries(), verses)
+    checkable = po["edition"] + po["perseus"] + po["both"]
+    print("\n  Herbouwde frasen (een pijlwoord samengevoegd met het Arabisch eromheen): %s"
+          % format(po["rebuilt"], ","))
+    print("    korter dan drie woorden, of beide volgordes gelijk: %s" % format(po["short"], ","))
+    print("    geen letterlijk Koranciteaat:                      %s" % format(po["neither"], ","))
+    print("    controleerbaar als Koranciteaat:                   %s" % format(checkable, ","))
+    print("      volgorde van de editie staat in de mushaf:       %s" % format(po["edition"], ","))
+    print("      de omgekeerde volgorde staat in de mushaf:       %s" % format(po["perseus"], ","))
+    if po["both"]:
+        print("      beide:                                           %s" % format(po["both"], ","))
+
+
 ANALYSES = {
     "basics": basics,
     "kalima": kalima,
@@ -712,6 +768,7 @@ ANALYSES = {
     "riwayat": riwayat,
     "mushaf": mushaf,
     "dekking": dekking,
+    "lane": lane,
 }
 
 

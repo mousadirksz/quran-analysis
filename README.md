@@ -22,8 +22,15 @@ It combines four layers:
 
 Alongside them sit reference tables for suras, verses, ajza' and ahzab.
 
+Beside `quran.db` sits a second database, `lane.db`: the whole of Lane's
+*Arabic–English Lexicon*, 47,919 entries under 5,160 root articles, with two
+small tables in `quran.db` saying which article belongs to which corpus root.
+It is a file of its own only because the two together would pass GitHub's
+limit of 100 MiB per file; see *Lane's Lexicon* under Schema.
+
 Everything the pipeline runs is plain Python 3 (standard library only) and
-one SQLite file. Two files at the root are outside that:
+SQLite: `quran.db`, and `lane.db` beside it. Two files at the root are
+outside that:
 `quran_analysis.ipynb`, an exploratory notebook from before the schema
 settled, which needs pandas/numpy/matplotlib and is in no pipeline step;
 and `unrar-0.4-py3-none-any.whl`, a third-party wheel nothing in the repo
@@ -43,6 +50,10 @@ python3 query.py "SELECT text_ar FROM verses WHERE surah = 1"
 
 `query.py` is a thin wrapper that prints results with right-to-left marks so
 Arabic renders correctly in a terminal. Any SQLite client works equally well.
+
+`lane.db` is committed as well. `query.py` attaches it as `lane`, so its
+tables read as `lane.lane_entries` and `lane.lane_meta`; in another client,
+run `ATTACH 'lane.db' AS lane;` first.
 
 ### Example queries
 
@@ -206,6 +217,53 @@ LIMIT 3;
 1  148  2522
 2  111  2578
 3  125  2607
+```
+
+**9. What Lane says under a root, and on which page of the print to find it.**
+`lane_root_map` names the article for a corpus root; `lane.lane_entries` holds
+its entries in the order Lane prints them, verbs first by conjugation.
+
+```sql
+SELECT e.page, e.itype, e.headword, substr(e.text, 1, 46) AS text
+FROM lane_root_map m
+JOIN lane.lane_entries e ON e.lane_id = m.lane_id
+WHERE m.root_ar = 'زبر'
+ORDER BY e.seq
+LIMIT 4;
+```
+
+```
+1210  1  زَبَرَ   (A, TA,) [aor. ـُ, and perhaps ـِ also,] inf.
+1210  2  زَبَّرَ  see 1, in two places.
+1210  4  ازبر    He (a man, TA) was, or became, large in body.
+1210  5  تزبّر   He (a man) quaked, or trembled, by reason of a
+```
+
+**10. Every root of a sura, and where Lane treats it.** `match` is the rule
+that linked the corpus root to Lane's heading. Two of these articles stand in
+the Supplement, because for قول and كون Lane's main text says only "See
+Supplement".
+
+```sql
+SELECT c.ayah, c.word, c.root_ar, r.heading, r.page, m.match
+FROM corpus c
+JOIN lane_root_map m ON m.root_ar = c.root_ar
+JOIN lane_roots r ON r.lane_id = m.lane_id
+WHERE c.surah = 112
+ORDER BY c.ayah, c.word;
+```
+
+```
+1  1  قول  قول  2994  exact
+1  3  اله  اله    82  exact
+1  4  احد  احد    26  exact
+2  1  اله  اله    82  exact
+2  2  صمد  صمد  1726  exact
+3  2  ولد  ولد  2966  exact
+3  4  ولد  ولد  2966  exact
+4  2  كون  كون  3004  exact
+4  4  كفا  كفأ  2617  exact
+4  5  احد  احد    26  exact
 ```
 
 ### Building the database
@@ -733,6 +791,93 @@ largest group among the 95 is the hamz of `an-nabii'` and `an-nubuu'a`, which
 Naafi' applies at every place that word occurs and which is
 therefore a rule and not a word-by-word choice.
 
+### Lane's Lexicon — `lane_roots`, `lane_root_map` and `lane.db`
+
+E. W. Lane's *An Arabic–English Lexicon* (London, 1863–1893; eight parts,
+3,064 pages) is the reference dictionary of classical Arabic in English. Lane
+did not define words from his own knowledge: he translated the classical Arabic
+lexicons, above all the *Taj al-'Arus*, and names the source of every
+signification in parentheses — (S) al-Jawhari's *Sihah*, (K) the *Qamus*,
+(TA) the *Taj al-'Arus*. He died in 1876 while working on the article قد;
+everything before it was ready for the printer. Stanley Lane-Poole published
+the rest from his drafts, thinner as the alphabet goes on, and closed the work
+with a Supplement to its last two parts (pages 2981–3064) for articles the
+main text had to leave out. Where the main text says only "See Supplement",
+the Supplement is where the article is.
+
+The text here is the Perseus Digital Library's digitization as corrected by the
+Lane's Lexicon project; `SOURCES.md` says which edition and what was checked.
+It is split over two files because of its size: the text, 28 MB rendered, goes
+into `lane.db`, and `quran.db`, at 96 MB, keeps only the two tables that say
+which root has which article. GitHub refuses any file over 100 MiB, so the
+text could not have gone into `quran.db`, and the next large layer cannot
+either.
+
+#### Table `lane_roots` — 5,160 rows, one per root article
+
+| Column | Meaning |
+|---|---|
+| `lane_id` | the article's id in the source; what `lane_root_map` and `lane.lane_entries` point at |
+| `heading` | the root as Lane heads the article: hamza on its seat (`سأل`), a final ya as alif maqsura (`هدى`), a doubled root with two letters (`رب`). Unaltered, including the eight headings the edition writes with vowel marks |
+| `letter` | the letter section the article stands in, as the source writes it (ya as alif maqsura) |
+| `supplement` | 1 for an article in the Supplement (701 of them), 0 for the main text |
+| `quasi` | 1 where Lane heads the article "Quasi": letters under which he files a word without taking them for its root, usually with a pointer to the root he does (`دكر`: see ذكر). 0 for the rest, and 2 once, as the source has it |
+| `page`, `page_end` | the pages the article runs over: those of its first and last entry (see `lane_entries.page`). The source's own root page disagrees with the page breaks for two roots in five and is used only for the 12 articles that have no entry of their own |
+| `n_entries` | how many entries `lane.db` holds for the article |
+
+#### Table `lane_root_map` — 1,652 rows, corpus root to article
+
+| Column | Meaning |
+|---|---|
+| `root_ar` | a root of `corpus`, in the corpus' spelling |
+| `lane_id` | an article in `lane_roots` that treats it |
+| `match` | the rule that linked the two (below) |
+
+Primary key `(root_ar, lane_id)`: a root can have two articles, one in the main
+text and one in the Supplement, and one article can serve two corpus roots — Lane
+treats `زلزل` under `زل`, which is also the article for `زلل`.
+
+| `match` | Links | Roots | Meaning |
+|---|--:|--:|---|
+| `exact` | 1,468 | 1,445 | the heading, vowel marks stripped and spelled the corpus' way (every hamza as alif, alif maqsura as ya), is the corpus root |
+| `doubled` | 157 | 153 | a two-letter heading is a doubled root: `رب` for `ربب` |
+| `reduplicated` | 15 | 15 | the reduplicated quadriliteral, which Lane treats under the doubled root: `زل` for `زلزل` |
+| `weak_final` | 6 | 6 | a corpus root in final waw that nothing above links, served by Lane's heading in alif maqsura: `قسى` for `قسو` |
+| `review` | 6 | 6 | read and decided by hand in `lane_root_review.tsv`, with the reason: `ثوب` for `ثيب`, where Lane files the word |
+
+Of the 1,642 roots in `corpus`, 1,625 have an article. The other 17 have a
+row in `lane_root_review.tsv` saying why not — for most, the main text sends
+the reader to the Supplement and the Supplement has no such heading — and
+`parse_lane.py` refuses to build while any root is linked by no rule and
+decided by nobody. A root that a rule links later makes its review row
+stale, which stops the build too.
+
+#### `lane.db`: table `lane_entries` — 47,919 rows, one per entry
+
+| Column | Meaning |
+|---|---|
+| `id` | the entry's id in the source |
+| `nodeid` | Perseus' node id (`n17374`), which other editions of this digitization share (the Alpheios TEI has the same ids). Ids with a suffix (`n17368-1`) are entries the edition split off; ids starting with `j` are its pointer entries |
+| `seq` | the order of the print: page, then Perseus' node order |
+| `lane_id` | the article it stands in: `lane_roots.lane_id` in `quran.db` |
+| `root_heading` | that article's heading, repeated so `lane.db` reads on its own |
+| `key` | the entry as Lane heads it, which can be a phrase: `زَبَرَ البِئْرَ` |
+| `headword` | the word the entry is about: `زَبَرَ` |
+| `bareword` | `key` without its vowel marks, for looking a word up |
+| `itype` | for a verb, Lane's conjugation number: `1` to `13`, and `Q. 1`, `R. Q. 1`, `Q. Q. 1` and the like for the quadriliteral and quasi-quadriliteral verbs, spaced as the source spaces them; `alphabetical letter` for the 31 articles on a letter; NULL for a noun |
+| `page`, `page_end` | the page of the print the entry begins and ends on, from the page breaks inside it |
+| `supplement` | 1 for an entry in the Supplement |
+| `kind` | `entry`, or `pointer` for the 78 entries the edition made out of headings that only refer elsewhere ("See دبو") |
+| `rebuilt_phrases` | how many Arabic phrases in this entry the edition rebuilt around an arrowed word, where word order is unreliable (see *Known limitations*) |
+| `text` | the entry as plain text: Lane's English and the Arabic he quotes, his source sigla in parentheses, sense markers as the digitization writes them (`-A2-`, `-b3-`). A word Lane marks with an arrow, meaning it has its own entry, carries the arrow (`↓زَبُورٌ`); the aorist vowel is written as Lane prints it (`aor. ـُ`); the lines of a verse of poetry are joined with ` / `; the digitizers' own notes stand in braces. The headword is not repeated: it is in `key` |
+
+#### `lane.db`: table `lane_meta`
+
+| Column | Meaning |
+|---|---|
+| `key` | what is recorded: the edition, the number of entries, and for each of the three inputs `source <file>` |
+| `value` | its value; for a source file, its SHA-256 — the `Lane's Lexicon: roots and entries` check fails when the file on disk no longer has it |
+
 ### Views
 
 | View | Content |
@@ -765,6 +910,12 @@ the database itself.
 Within the `corpus` table itself: 27,947 of 77,915 stems carry no root (36%) —
 the particles, the pronouns, and the names the corpus leaves unanalysed. There
 are 1,642 distinct roots, of which 450 (27%) have an entry in a wujuh work.
+
+Lane's Lexicon is ordered by root, not by verse, so its coverage is a count of
+roots: 1,625 of the 1,642 roots have an article (`lane_root_map`), and those
+roots carry 49,930 of the 49,968 stems that have a root at all. An article
+covers every word of its root; which of its entries speaks to a given verse is
+a reading, not something a join can tell.
 
 **Layers that do not exist here at all**, and would have to come from elsewhere:
 
@@ -929,6 +1080,9 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `add_translation.py` | builds `word_glosses`: the corpus' word-by-word English glosses (optional step) |
 | `parse_irab.py` | parses al-Nahhas' I'rab al-Quran into `irab` (optional step) |
 | `parse_treebank.py` | loads the Extended Quranic Treebank into `syntax` (optional step) |
+| `parse_lane.py` | Lane's Lexicon: writes `lane.db` (`lane_entries`, `lane_meta`) beside the database and `lane_roots` and `lane_root_map` into it; refuses to build while a corpus root is linked by no rule and has no row in `lane_root_review.tsv` (optional step) |
+| `lane_root_review.tsv` | the verdict on each corpus root the linking rules leave unlinked: linked by hand to the article where Lane treats it, or no article, with the reason; read by `parse_lane.py` |
+| `extract_lane.py` | extracts the two Lane source files in `sources/` from the Lane's Lexicon project's database (not part of the build; run only for a new release of that database) |
 | `compare_riwayat.py` | aligns all 28 pairs of the eight riwayat word by word and builds `riwayat` and `riwaya_diff`; classifies all 28; `--markdown` rewrites `docs/hafs-warsh.md` (optional step) |
 | `riwaya_translit.py` | the transliteration the riwaya comparison runs on; a module, not a build step |
 | `test_translit.py` | unit tests for `riwaya_translit`, each case naming a word by `(package, sura, ayah, word)` and cutting it from the source rather than quoting it (optional step, runs before `compare_riwayat.py`) |
@@ -1041,6 +1195,17 @@ generally releases its corpus under CC BY-NC-SA 4.0, but the underlying printed
 editions are modern and their status is not settled by that; check before
 redistributing. See <https://openiti.org>.
 
+**Lane's Arabic–English Lexicon** — E. W. Lane, *An Arabic–English Lexicon*,
+Book I in eight parts, London: Williams and Norgate, 1863–1893; parts 6–8
+edited by Stanley Lane-Poole. Long in the public domain. The digitization is
+the Perseus Digital Library's (Tufts University), licensed CC BY-SA 3.0 US; the
+text here is that digitization as corrected and restructured by the Lane's
+Lexicon project, `lexicon.sqlite` of LexiconDatabase v1.0.9
+(<https://github.com/laneslexicon/LexiconDatabase>), GPL v3. `sources/lane_roots.tsv`
+and `sources/lane_entries.jsonl.gz` hold two of its tables, values unaltered;
+`SOURCES.md` has what was left out and what was checked against the Perseus
+TEI.
+
 ### Why these four, and not more
 
 Two further wujuh works were looked for and are not available: al-Hiri
@@ -1140,3 +1305,35 @@ than being decided by default.
 forms joined back together, not an independently sourced mushaf text. The only
 mushaf texts in this repository are the eight riwaya CSVs under `sources/`, and
 they are not what `verses` is built from.
+
+**Lane numbers the verses of the Quran differently.** His references ("Kur
+xi. 46") follow the European numbering of his day, not the Kufan count this
+database uses throughout, and the two part ways inside many suras. Under the
+root زبر Lane cites a reading in "Kur iv. 161 and xvii. 57"; in this database
+those verses are 4:163 and 17:55, and his "xi. 46" is 11:44. Nothing in
+`lane.db` converts them: a Lane reference cannot be joined to `verses` as it
+stands.
+
+**The link is by root, and Lane's coverage thins out after qaf.** An article
+covers every word of its root, and `lane_root_map` says no more than which
+article that is. The main text from qaf on was published from Lane's drafts,
+and for whole runs of roots it says only "See Supplement"; the edition drops
+those pointers, so such a root links to its Supplement article where there is
+one and has no article where there is not. That is 12 of the 17 roots
+without an article, each with its run named in `lane_root_review.tsv`, and
+all 17 are rare: they carry 38 of the 49,968 stems that have a root.
+
+**Word order is unreliable where the edition rebuilt a phrase.** Where Lane
+marks a word inside a quoted Arabic phrase with an arrow (it has its own
+entry), the Perseus transcription keeps the phrase in reading order in some
+places and in the order of the printed line in others, and the edition
+reorders every such phrase by one rule. There are 4,726 places where an
+arrowed word sits inside a longer phrase (`rebuilt_phrases`). Of the 102 that
+quote the Quran word for word, the edition's order is the mushaf's in 87 and
+the other order in 15. Read those phrases against the page (`page`) before
+quoting them.
+
+**The pages are derived.** `page` comes from the page breaks inside the
+entries. Checked once against the Perseus TEI, it agrees for 98.6% of the
+entries; where it does not, it is one to five pages early, in runs where the
+edition lost a page break. See `SOURCES.md`.
