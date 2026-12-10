@@ -1,0 +1,209 @@
+/* Quran-analyse — the little the pages do in the browser: filter a table,
+   remember the word-for-word switch, follow the reader in a long document,
+   and search. Every page works without it. */
+(function () {
+  "use strict";
+  var ROOT = document.body.getAttribute("data-root") || "";
+
+  /* The normalization of resolve_citations.normalize(), which made
+     verses.text_normalized; checked against that column for all 6,236 verses. */
+  var DIAC = /[\u{064B}-\u{0670}\u{065F}\u{06D6}-\u{06ED}\u{0640}\u{06DF}]/gu;
+  function arNorm(s) {
+    s = s.replace(/\u{0648}\u{0670}/gu, "\u{0627}").replace(/\u{0670}/gu, "");
+    s = s.replace(DIAC, "");
+    s = s.replace(/[\u{0622}\u{0623}\u{0625}\u{0671}\u{0627}]/gu, "\u{0627}");
+    s = s.replace(/\u{0649}/gu, "\u{064A}").replace(/\u{0626}/gu, "\u{064A}")
+         .replace(/\u{0624}/gu, "\u{0648}").replace(/\u{0621}/gu, "");
+    s = s.replace(/\u{0629}/gu, "\u{0647}");
+    s = s.replace(/[^\u{0621}-\u{064A} ]/gu, " ");
+    s = s.replace(/\u{0627}+/gu, "\u{0627}");
+    return s.replace(/\s+/g, " ").trim();
+  }
+  /* Latin without its diacritics: Naḥw finds nahw, ʿayn finds ayn. */
+  function fold(s) {
+    return s.normalize("NFD").replace(/[\u{0300}-\u{036F}\u{02BE}\u{02BF}\u{2018}\u{2019}']/gu, "").toLowerCase();
+  }
+  function hasAr(s) { return /[\u{0600}-\u{06FF}]/u.test(s); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* table filters */
+  document.querySelectorAll("input.filter[data-filter]").forEach(function (inp) {
+    var table = document.querySelector(inp.getAttribute("data-filter"));
+    if (!table) return;
+    var rows = Array.prototype.map.call(table.tBodies[0].rows, function (tr) {
+      var t = tr.textContent;
+      return [tr, fold(t) + " " + arNorm(t).replace(/ /g, "")];
+    });
+    inp.addEventListener("input", function () {
+      var q = inp.value.trim();
+      var needle = hasAr(q) ? arNorm(q).replace(/ /g, "") : fold(q);
+      rows.forEach(function (r) { r[0].hidden = !!q && r[1].indexOf(needle) < 0; });
+    });
+  });
+
+  /* word for word on the sura pages */
+  var tog = document.getElementById("wbw-toggle");
+  if (tog) {
+    var set = function (on) { document.body.classList.toggle("no-wbw", !on); tog.checked = on; };
+    set(store("qa-wbw") !== "0");
+    tog.addEventListener("change", function () { store("qa-wbw", tog.checked ? "1" : "0"); set(tog.checked); });
+  }
+
+  /* the table of contents of a long document */
+  var toc = document.querySelector(".toc details");
+  if (toc) {
+    if (window.matchMedia("(max-width: 900px)").matches) toc.open = false;
+    var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+    var heads = links.map(function (a) {
+      return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+    });
+    var current = null, ticking = false;
+    var follow = function () {
+      ticking = false;
+      var i = -1;
+      for (var k = 0; k < heads.length; k++) {
+        if (heads[k] && heads[k].getBoundingClientRect().top < 110) i = k; else if (heads[k]) break;
+      }
+      var a = i >= 0 ? links[i] : null;
+      if (a === current) return;
+      if (current) current.classList.remove("on");
+      if (a) {
+        a.classList.add("on");
+        var box = toc.parentNode;
+        if (box.scrollHeight > box.clientHeight) {
+          var top = a.offsetTop - box.clientHeight / 2;
+          box.scrollTop = Math.max(0, top);
+        }
+      }
+      current = a;
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(follow); }
+    }, { passive: true });
+    follow();
+  }
+
+  /* search */
+  var q = document.getElementById("q");
+  var out = document.getElementById("results");
+  if (!q || !out) return;
+  var IDX = null, loading = null;
+  function load() {
+    if (!loading) {
+      loading = fetch(ROOT + "zoeken/index.json").then(function (r) { return r.json(); }).then(function (d) {
+        d.surahs.forEach(function (s) { s.push(fold(s[1]).replace(/[-\s]/g, "")); });
+        d.verses.forEach(function (v) { v.push(v[3].toLowerCase()); });
+        d.docs.forEach(function (h) { h.f = fold(h.t); });
+        IDX = d;
+        return d;
+      });
+    }
+    return loading;
+  }
+  function section(title, items, total) {
+    if (!items.length) return "";
+    var more = total > items.length ? ' <span class="hit-meta">' + items.length + " van " + total + "</span>" : "";
+    return "<section><h2>" + esc(title) + more + "</h2><ol>" + items.join("") + "</ol></section>";
+  }
+  function li(href, label, meta, cls) {
+    return '<li><a class="' + (cls || "") + '" href="' + ROOT + href + '">' + label + "</a>" +
+      (meta ? '<span class="hit-meta">' + meta + "</span>" : "") + "</li>";
+  }
+  function arSpan(s) { return '<span class="ar" lang="ar" dir="rtl">' + esc(s) + "</span>"; }
+  function snippet(text, at, len) {
+    var a = Math.max(0, at - 50), b = Math.min(text.length, at + len + 50);
+    return (a > 0 ? "… " : "") + esc(text.slice(a, at)) + "<mark>" + esc(text.slice(at, at + len)) +
+      "</mark>" + esc(text.slice(at + len, b)) + (b < text.length ? " …" : "");
+  }
+  function run() {
+    var raw = q.value.trim();
+    if (!raw) { out.innerHTML = ""; return; }
+    load().then(function (d) {
+      if (q.value.trim() !== raw) return;
+      var html = "", m, i;
+      m = raw.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/);
+      if (m) {
+        var su = d.surahs[+m[1] - 1];
+        if (su && +m[2] >= 1 && +m[2] <= su[3])
+          html += section("Vers", [li("soera/" + su[0] + "/" + (+m[2]) + "/", su[0] + ":" + (+m[2]), esc(su[1]))]);
+      }
+      m = raw.match(/^(\d{1,3})$/);
+      if (m && d.surahs[+m[1] - 1]) {
+        var s1 = d.surahs[+m[1] - 1];
+        html += section("Soera", [li("soera/" + s1[0] + "/", s1[0] + ". " + esc(s1[1]), arSpan(s1[2]))]);
+      }
+      if (hasAr(raw)) {
+        var qa = arNorm(raw), qn = qa.replace(/ /g, "");
+        var roots = d.roots.filter(function (r) { return r[0] === qn; })
+          .concat(qn.length > 1 ? d.roots.filter(function (r) { return r[0] !== qn && r[0].indexOf(qn) === 0; }) : []);
+        html += section("Wortels", roots.slice(0, 12).map(function (r) {
+          return li("wortel/" + r[1] + "/", arSpan(r[0].split("").join(" ")), r[2] + "× · " + r[1]);
+        }), roots.length);
+        var lem = d.lemmas.filter(function (l) { return l[1] === qa; })
+          .concat(d.lemmas.filter(function (l) { return l[1] !== qa && l[1].indexOf(qa) === 0; }));
+        html += section("Lemma's", lem.slice(0, 20).map(function (l) {
+          return l[2] ? li("wortel/" + l[2] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]))
+                      : "<li>" + arSpan(l[0]) + '<span class="hit-meta">' + l[3] + "× · " + esc(l[4]) + "</span></li>";
+        }), lem.length);
+        var vs = [];
+        for (i = 0; i < d.verses.length; i++) {
+          var at = d.verses[i][2].indexOf(qa);
+          if (at >= 0) vs.push([d.verses[i], at]);
+        }
+        html += section("Verzen", vs.slice(0, 60).map(function (x) {
+          var v = x[0];
+          return li("soera/" + v[0] + "/" + v[1] + "/", v[0] + ":" + v[1],
+            '<span class="ar" lang="ar" dir="rtl">' + snippet(v[2], x[1], qa.length) + "</span>");
+        }), vs.length);
+      } else {
+        var ql = fold(raw);
+        if (/^[a-z]{1,2}(-[a-z]{1,2}){1,3}$/.test(ql)) {
+          html += section("Wortel", d.roots.filter(function (r) { return r[1] === ql; }).map(function (r) {
+            return li("wortel/" + r[1] + "/", arSpan(r[0].split("").join(" ")), r[2] + "×");
+          }));
+        }
+        var qs = ql.replace(/[-\s]/g, "");
+        if (qs.length > 1) {
+          html += section("Soera's", d.surahs.filter(function (s) { return s[4].indexOf(qs) >= 0; }).map(function (s) {
+            return li("soera/" + s[0] + "/", s[0] + ". " + esc(s[1]), arSpan(s[2]));
+          }));
+        }
+        if (ql.length > 2) {
+          var docs = d.docs.filter(function (h) { return h.f.indexOf(ql) >= 0; });
+          html += section("In de boeken en documenten", docs.slice(0, 30).map(function (h) {
+            return li(h.u, esc(h.t), esc(h.d));
+          }), docs.length);
+          var re = new RegExp("\\b" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+          var lg = d.lemmas.filter(function (l) { return re.test(l[4].toLowerCase()); });
+          html += section("Lemma's met dit gloss", lg.slice(0, 20).map(function (l) {
+            return l[2] ? li("wortel/" + l[2] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]))
+                        : "<li>" + arSpan(l[0]) + '<span class="hit-meta">' + esc(l[4]) + "</span></li>";
+          }), lg.length);
+          var vg = [];
+          for (i = 0; i < d.verses.length; i++) {
+            var mm = re.exec(d.verses[i][4]);
+            if (mm) vg.push([d.verses[i], mm.index]);
+          }
+          html += section("Verzen met dit woord in de glossen", vg.slice(0, 60).map(function (x) {
+            return li("soera/" + x[0][0] + "/" + x[0][1] + "/", x[0][0] + ":" + x[0][1], snippet(x[0][3], x[1], ql.length));
+          }), vg.length);
+        }
+      }
+      out.innerHTML = html || '<p class="muted">Niets gevonden.</p>';
+    });
+  }
+  var timer = null;
+  q.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 160); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var first = out.querySelector("a");
+    if (first) { e.preventDefault(); window.location.href = first.href; }
+  });
+  var start = new URLSearchParams(window.location.search).get("q");
+  if (start) { q.value = start; run(); }
+})();
