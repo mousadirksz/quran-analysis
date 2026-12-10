@@ -8,7 +8,8 @@
 The database pipeline is standard library only. This script is not part of
 that pipeline, and it needs two packages to render the documents the way
 GitHub does: markdown-it-py and mdit-py-plugins (site/requirements.txt).
-quran.db is opened read-only; nothing in the repository is changed.
+quran.db, and lane.db beside it, are opened read-only; nothing in the
+repository is changed. Without lane.db the site is built without Lane.
 
 What is generated, and from where:
 
@@ -19,7 +20,8 @@ What is generated, and from where:
   /over/...             README.md, SOURCES.md, OPENSTAAND.md
   /soera/<n>/           one page per sura: the text, word for word
   /soera/<n>/<v>/       one page per verse: every layer the database has for it
-  /wortel/<slug>/       one page per root: lemmas, occurrences, wujuh
+  /wortel/<slug>/       one page per root: lemmas, occurrences, wujuh, and Lane's
+                        article on it, an anchor per entry (#lane-<Perseus node id>)
   /film/...             the films in video/, copied as they are
   /zoeken/              search in the browser: verses, roots, lemmas, glosses,
                         and the headings of the documents
@@ -149,7 +151,8 @@ CONFIDENCE = {"high": ("attestatie", "ok"), "medium": ("waarschijnlijk", "mid"),
               "low": ("kandidaat", "low")}
 KIND = {"farsh": "farsh", "usul": "uṣūl", "notatie": "notatie",
         "uitgesloten": "uitgesloten", "onzeker": "onzeker"}
-ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII",
+         "XIV", "XV"]
 RIWAYA_ORDER = ["hafs", "shouba", "warsh", "qaloon", "bazzi", "qumbul", "doori", "soosi"]
 
 # A root's address. Buckwalter is the corpus' own spelling of a root, but it
@@ -202,7 +205,7 @@ class Data:
         self.segments = defaultdict(list)          # (s, a) -> rows
         self.seg_by_id = {}
         for r in q('SELECT id, surah, ayah, word, segment, form_ar, tag, segment_type, pos, '
-                   'lemma_ar, root, root_ar, aspect, verb_form, voice, derivation, person, '
+                   'lemma, lemma_ar, root, root_ar, aspect, verb_form, voice, derivation, person, '
                    'gender, number, "case", mood, state, special, kalima_type, wazifa '
                    'FROM corpus ORDER BY surah, ayah, word, segment'):
             self.segments[(r["surah"], r["ayah"])].append(r)
@@ -314,6 +317,32 @@ class Data:
         self.lemma_gloss = {k: (gl_plain.get(k) or c).most_common(1)[0][0]
                             for k, c in gl_all.items()}
 
+        # Lane's Lexicon: the articles on each root (lane_root_map), the entry
+        # on each lemma (lane_lemma_map), and the text of those articles from
+        # lane.db beside quran.db. parse_lane.py is an optional step, so
+        # without these the pages are built without Lane.
+        self.lane_articles = defaultdict(list)     # root_ar -> [article]
+        self.lane_entry = {}                       # lane_entries.id -> row
+        self.lane_lemma = {}                       # corpus.lemma -> (match, entry id)
+        lane_db = Path(db).with_name("lane.db")
+        tables = {r[0] for r in q("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        self.has_lane = lane_db.is_file() and {"lane_roots", "lane_root_map",
+                                               "lane_lemma_map"} <= tables
+        if self.has_lane:
+            con.execute("ATTACH DATABASE ? AS lane", (f"file:{lane_db}?mode=ro",))
+            arts = {r["lane_id"]: dict(r, entries=[]) for r in q(
+                "SELECT lane_id, heading, supplement, page, page_end FROM lane_roots "
+                "WHERE lane_id IN (SELECT lane_id FROM lane_root_map)")}
+            for r in q("SELECT id, nodeid, lane_id, headword, itype, page, page_end, kind, text "
+                       "FROM lane.lane_entries WHERE lane_id IN "
+                       "(SELECT lane_id FROM main.lane_root_map) ORDER BY seq"):
+                arts[r["lane_id"]]["entries"].append(r)
+                self.lane_entry[r["id"]] = r
+            for r in q("SELECT root_ar, lane_id FROM lane_root_map"):
+                self.lane_articles[r["root_ar"]].append(arts[r["lane_id"]])
+            for r in q("SELECT lemma, match, entry_id FROM lane_lemma_map"):
+                self.lane_lemma[r["lemma"]] = (r["match"], r["entry_id"])
+
         self.counts = dict(
             surahs=len(self.surahs), verses=len(self.verses),
             words=sum(len(w) for w in self.words.values()),
@@ -328,6 +357,8 @@ class Data:
             irab=q("SELECT COUNT(DISTINCT passage) FROM irab")[0][0],
             irab_verses=len(self.irab),
             riwaya=sum(p["places"] for p in self.pairs), pairs=len(self.pairs),
+            lane_lemmas=sum(e is not None for _m, e in self.lane_lemma.values()),
+            rooted_lemmas=len(self.lane_lemma),
         )
         con.close()
 
@@ -475,6 +506,8 @@ class Site:
             f'<a href="{p}{href}"{" aria-current=page" if key == active else ""}>{label}</a>'
             for href, label, key in NAV)
         full_title = f"{title} · Quran-analyse" if path else "Quran-analyse"
+        lane = (" · woordenboek: Lane's Lexicon (Perseus, CC BY-SA 3.0 US; Lane's\nLexicon-project, "
+                "GPL v3)" if self.data.has_lane else "")
         desc = f'<meta name="description" content="{E(description)}">' if description else ""
         doc = f"""<!doctype html>
 <html lang="{lang}">
@@ -500,7 +533,7 @@ class Site:
 <footer class="foot"><div class="foot-in">
 <p>Tekst en morfologie: <a href="{CORPUS_URL}">Quranic Arabic Corpus</a> (Kais Dukes, GPL) ·
 syntaxis: Extended Quranic Treebank (MIT) · wujuh en iʿrāb: <a href="https://openiti.org">OpenITI</a> ·
-riwaayaat: King Fahd Complex. Herkomst en licenties: <a href="{p}over/bronnen/">bronnen</a>.</p>
+riwaayaat: King Fahd Complex{lane}. Herkomst en licenties: <a href="{p}over/bronnen/">bronnen</a>.</p>
 <p>Gebouwd uit <a href="{REPO_URL}">de repository</a>{self.build_info}. Alle getallen zijn bij het bouwen uit <code>quran.db</code> geteld.</p>
 </div></footer>
 </body>
@@ -545,6 +578,76 @@ def root_link(p, data, root_ar, text=None):
         return ar(root_ar) if root_ar else ""
     return (f'<a class="root" href="{p}wortel/{root_slug(r["root"])}/" lang="ar" dir="rtl">'
             f'{E(text or spaced(root_ar))}</a>')
+
+
+# ── Lane's Lexicon ──────────────────────────────────────────────────────────
+# How link_lane_lemmas.py found a lemma's entry, said the way a reader asks it.
+LANE_MATCH = {
+    "headword": "het kopwoord is het lemma", "vowels": "het kopwoord, op een klinkerteken na",
+    "spelling": "het kopwoord, op de spelling na", "inflection": "het kopwoord, op de verbuiging na",
+    "listed": "in de ingang genoemd", "derived_form": "de ingang van het werkwoord waarvan het komt",
+    "text": "in de tekst van de ingang gevonden", "verb_form": "de ingang van zijn werkwoordsvorm",
+    "verb_first": "de eerste ingang, die van het werkwoord", "review": "met de hand gekozen",
+}
+# Lane's text, from parse_lane.py: a major division of the senses is marked
+# -A2-, a minor one -b2-; an arrow before a word says it has an entry of its
+# own. An Arabic phrase is kept in one piece, arrows inside it included, and
+# isolated, so that English around it cannot reorder its words.
+LANE_AR = "[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]"
+LANE_AR_RUN = re.compile("↓?%s+(?: +↓?%s+)*" % (LANE_AR, LANE_AR))
+LANE_POINTER = re.compile(r"See (%s+)" % LANE_AR)
+
+
+def lane_spans(text):
+    out, last = [], 0
+    for m in LANE_AR_RUN.finditer(text):
+        out.append(E(text[last:m.start()]))
+        out.append(f'<bdi lang="ar">{E(m.group())}</bdi>')
+        last = m.end()
+    out.append(E(text[last:]))
+    return "".join(out)
+
+
+def lane_text(text):
+    """Lane's text as HTML: a paragraph per major division, a line per minor one."""
+    paras = []
+    for para in re.split(r"\s*-A\d+-\s*", text):
+        lines = [lane_spans(x) for x in re.split(r"\s*-b\d+-\s*", para) if x.strip()]
+        if lines:
+            paras.append("<p>" + "<br><span class='lane-b'>—</span> ".join(lines) + "</p>")
+    return "".join(paras)
+
+
+def lane_form(itype):
+    """Lane numbers the verb forms 1 to 15; Q. and R. Q. are his own labels for
+    the quadriliteral forms."""
+    if not itype:
+        return ""
+    if itype.isdigit():
+        return "vorm " + ROMAN[int(itype) - 1]
+    return "letter" if itype == "alphabetical letter" else itype
+
+
+def lane_pages(row):
+    a, b = row["page"], row["page_end"]
+    return f"p. {a}" if not b or b == a else f"p. {a}–{b}"
+
+
+def lane_link(p, data, x, on_root_page=False):
+    """The cell that leads from a stem to the entry Lane gives its lemma, on
+    the page of its root."""
+    match, entry = data.lane_lemma.get(x["lemma"], (None, None))
+    if match is None:
+        return ""
+    if match == "no_article":
+        return "<span class='muted' title='Lane heeft geen artikel over deze wortel'>—</span>"
+    href = "" if on_root_page else f'{p}wortel/{root_slug(data.roots[x["root_ar"]]["root"])}/'
+    if entry is None:
+        return (f'<a class="muted" href="{href}#lane" '
+                f'title="geen eigen ingang gevonden; naar Lane\'s artikel over de wortel">—</a>')
+    e = data.lane_entry[entry]
+    return (f'<a href="{href}#lane-{e["nodeid"]}" lang="ar" dir="rtl" '
+            f'title="Lane, {lane_pages(e)} · {LANE_MATCH.get(match, match)}">{E(e["headword"])}</a>')
 
 
 # ── documents ───────────────────────────────────────────────────────────────
@@ -619,12 +722,21 @@ python3 site/build_site.py --serve</code></pre>
 def build_home(site, data):
     c = data.counts
     p = ""
+    lane_lead, lane_root, lane_caveat = "", "", ""
+    if data.has_lane:
+        lane_lead = "wat Lane's Lexicon over het woord schrijft, "
+        lane_root = " en Lane's artikel"
+        lane_caveat = (
+            f"<li>Lane's Lexicon is een woordenboek uit de negentiende eeuw, geen uitleg van de "
+            f"Koran. Welke ingang bij welk woord hoort is met regels bepaald, en waar die twijfelden "
+            f"met de hand: van de {nl(c['rooted_lemmas'])} lemma's met een wortel hebben er "
+            f"{nl(c['lane_lemmas'])} een eigen ingang gekregen.</li>")
     body = f"""<section class="hero">
 <h1>Quran-analyse</h1>
 <p class="lead">De Koran morfologisch, grammaticaal en semantisch doorzoekbaar vanuit één
 plek: elk woord met zijn wortel, lemma en grammatica, de zinsbouw volgens de treebank,
-de betekenissen die vier klassieke wujuh-werken een woord geven, de iʿrāb van an-Naḥḥās,
-en acht riwaayaat naast elkaar.</p>
+de betekenissen die vier klassieke wujuh-werken een woord geven, {lane_lead}de iʿrāb van
+an-Naḥḥās, en acht riwaayaat naast elkaar.</p>
 <form class="hero-search" action="zoeken/" role="search">
 <input name="q" type="search" placeholder="Zoek een vers (2:255), wortel (كتب), woord of Engels gloss" aria-label="Zoeken">
 <button>Zoeken</button>
@@ -638,7 +750,7 @@ en acht riwaayaat naast elkaar.</p>
 <h2>Waar je begint</h2>
 {cards(p, [
     ("soera/", "De Koran lezen", "Per soera de tekst met woord-voor-woord-glossen; per vers elke laag van de database."),
-    ("wortel/", "Wortels", f"Alle {nl(c['roots'])} wortels: hun lemma's, waar ze staan, en wat de klassieke werken erover zeggen."),
+    ("wortel/", "Wortels", f"Alle {nl(c['roots'])} wortels: hun lemma's, waar ze staan, en wat de klassieke werken erover zeggen{lane_root}."),
     ("boeken/sarf/", "Ṣarf — de vormleer", "Het leerboek over de vorm van het woord, met de Koran als voorbeeldenboek."),
     ("boeken/nahw/", "Naḥw — de zinsleer", "Het leerboek over de zin, gebouwd op de treebank."),
     ("analyse/bevindingen/", "Bevindingen", "Wat de data bleek te zeggen, en met welke analyse elk cijfer te reproduceren is."),
@@ -652,7 +764,7 @@ en acht riwaayaat naast elkaar.</p>
 <li>Van de wujuh-citaten zijn er {nl(c['wujuh_high'])} van {nl(c['wujuh'])} attestaties; de rest is waarschijnlijk of een kandidatenlijst. Elke rij draagt zijn zekerheid.</li>
 <li>De treebank en an-Naḥḥās zijn analyses, geen feiten: een andere grammaticus leest sommige verzen anders.</li>
 <li>Alleen het paar Hafs–Warsh is woord voor woord nagelezen; de andere riwaya-paren dragen alleen het oordeel van de regels.</li>
-</ul>
+{lane_caveat}</ul>
 <p>Meer hierover in <a href="over/database/#known-limitations">de bekende beperkingen</a> en <a href="over/bronnen/">de bronnen</a>.</p>"""
     site.write("", "Quran-analyse", body, active=None,
                description="De Koran morfologisch, grammaticaal en semantisch doorzoekbaar.")
@@ -826,13 +938,15 @@ def build_verse(site, data, s, a):
             role = KALIMA.get(x["kalima_type"], x["kalima_type"] or "")
             if x["wazifa"]:
                 role += f" · {x['wazifa']}"
+            lane = (f"<td class='ar-cell'>{lane_link(p, data, x) if x['root_ar'] else ''}</td>"
+                    if data.has_lane else "")
             rows.append(
                 f"<tr><td class='num'>{w}.{x['segment']}</td>"
                 f"<td class='ar-cell' lang='ar' dir='rtl'>{E(repair_markers(x['form_ar']))}</td>"
                 f"<td><abbr title='{E(TAGS.get(x['tag'], x['tag']))}'>{E(x['tag'])}</abbr>"
                 f" <span class='muted'>{SEGTYPE.get(x['segment_type'], '')}</span></td>"
                 f"<td>{E(role)}</td><td class='ar-cell'>{lemma}</td><td class='ar-cell'>{root}</td>"
-                f"<td>{E(features(x))}</td><td>{rel}</td>"
+                f"{lane}<td>{E(features(x))}</td><td>{rel}</td>"
                 f"<td>{head_of(data, p, s, a, syn) if rel else ''}</td></tr>")
     implicit = data.implicit.get(key, [])
     imp_html = ""
@@ -904,6 +1018,13 @@ recitatie met andere tekens. Alleen Hafs–Warsh is ook met de hand nagelezen.</
                     if s > 1 else "<span></span>"))
     next_l = (verse_link(p, s, ayahs[i + 1], f"{ref(s, ayahs[i + 1])} →") if i + 1 < len(ayahs)
               else (verse_link(p, s + 1, 1, f"{ref(s + 1, 1)} →") if s < 114 else "<span></span>"))
+    lane_th, lane_note = "", ""
+    if data.has_lane:
+        lane_th = "<th class='ar-h'>Lane</th>"
+        lane_note = ("<p class='legend muted'>Lane: de ingang die Lane's Lexicon aan het lemma "
+                     "wijdt, met regels gevonden; een klik opent hem op de pagina van de wortel. "
+                     "Een streep: daar is geen eigen ingang voor het lemma gevonden, en de streep "
+                     "leidt naar Lane's hele artikel; of Lane heeft geen artikel over de wortel.</p>")
     body = f"""{crumbs(p, ("Koran", "soera/"), (surah_title(sr), f"soera/{s}/"), (f"vers {a}", None))}
 <header class="verse-head">
 <h1>{ref(s, a)} <span class="muted">{E(sr['name_en'])}</span></h1>
@@ -914,9 +1035,9 @@ recitatie met andere tekens. Alleen Hafs–Warsh is ook met de hand nagelezen.</
 <p class="legend muted"><span class="seg-prefix">voorvoegsel</span> · <span class="seg-stem">stam</span> · <span class="seg-suffix">achtervoegsel</span>; de glossen zijn hulp, geen vertaling.</p>
 <div class="wbw big" dir="rtl">{''.join(words)}</div></section>
 <section><h2 id="morfologie">Morfologie en zinsbouw</h2>
-<div class="table-wrap"><table class="data morph"><thead><tr><th>#</th><th class='ar-h'>Segment</th><th>Tag</th><th>Kalima</th><th class='ar-h'>Lemma</th><th class='ar-h'>Wortel</th><th>Kenmerken</th><th>Relatie (treebank)</th><th>Hangt aan</th></tr></thead>
+<div class="table-wrap"><table class="data morph"><thead><tr><th>#</th><th class='ar-h'>Segment</th><th>Tag</th><th>Kalima</th><th class='ar-h'>Lemma</th><th class='ar-h'>Wortel</th>{lane_th}<th>Kenmerken</th><th>Relatie (treebank)</th><th>Hangt aan</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
-{imp_html}</section>
+{lane_note}{imp_html}</section>
 {wj_html}{rw_html}{ir_html}
 <nav class="pager">{prev_l}{next_l}</nav>"""
     site.write(path, f"{ref(s, a)} {sr['name_en']}", body, active="soera", wide=True,
@@ -976,10 +1097,12 @@ def build_root(site, data, root_ar):
         forms = sorted({x["verb_form"] or "I" for x in xs if x["pos"] == "V" or x["verb_form"]},
                        key=lambda f: ROMAN.index(f) if f in ROMAN else len(ROMAN))
         tag_txt = ", ".join(f"<abbr title='{E(TAGS.get(t, t))}'>{E(t)}</abbr>" for t, _n in tags)
+        lane_td = (f"<td class='ar-cell'>{lane_link(p, data, xs[0], on_root_page=True)}</td>"
+                   if data.has_lane else "")
         lemma_rows.append(
             f"<tr><td class='ar-cell big-ar'>{ar(lem)}</td><td>{tag_txt}</td>"
             f"<td>{', '.join(forms)}</td><td class='num'>{nl(len(xs))}</td>"
-            f"<td>{E(data.lemma_gloss.get(lem, ''))}</td></tr>")
+            f"<td>{E(data.lemma_gloss.get(lem, ''))}</td>{lane_td}</tr>")
         chips = []
         seen = set()
         for x in xs:
@@ -1033,18 +1156,90 @@ def build_root(site, data, root_ar):
 attestaties en waarschijnlijke citaten; kandidatenlijsten zijn weggelaten.</p>
 {''.join(blocks)}</section>"""
 
+    lane_html = build_lane_section(p, data, root_ar, by_lemma)
+    lane_th = "<th class='ar-h'>Lane</th>" if data.has_lane else ""
+
     body = f"""{crumbs(p, ("Wortels", "wortel/"), (spaced(root_ar), None))}
 <header class="root-head">
 <h1>{ar(spaced(root_ar), "ar title-ar")} <span class="muted">{slug}</span></h1>
 <p class="meta">{nl(r['n'])} voorkomens · {r['lemmas']} lemma's · in {r['verses']} verzen van {r['suras']} soera's</p>
 </header>
 <section><h2 id="lemmas">Lemma's</h2>
-<div class="table-wrap"><table class="data"><thead><tr><th class='ar-h'>Lemma</th><th>Tag</th><th>Vorm</th><th>Voorkomens</th><th>Meest voorkomende gloss</th></tr></thead>
+<div class="table-wrap"><table class="data"><thead><tr><th class='ar-h'>Lemma</th><th>Tag</th><th>Vorm</th><th>Voorkomens</th><th>Meest voorkomende gloss</th>{lane_th}</tr></thead>
 <tbody>{''.join(lemma_rows)}</tbody></table></div></section>
-{wj_html}
+{wj_html}{lane_html}
 <section><h2 id="voorkomens">Waar de wortel staat</h2>{''.join(occ_html)}</section>"""
     site.write(path, f"Wortel {root_ar}", body, active="wortel", wide=True,
-               description=f"De wortel {spaced(root_ar)} in de Koran: lemma's, voorkomens en wujuh.")
+               description=f"De wortel {spaced(root_ar)} in de Koran: lemma's, voorkomens, "
+                           f"wujuh{' en Lane' if lane_html else ''}.")
+
+
+def build_lane_section(p, data, root_ar, by_lemma):
+    """Lane's articles on a root: every entry folded, with the lemmas of the
+    Quran that it treats beside its headword; an article that only says "See X"
+    becomes a line that points to X."""
+    arts = data.lane_articles.get(root_ar)
+    if not arts:
+        return ""
+    quran = defaultdict(list)                       # entry id -> [(lemma_ar, n)]
+    for lem, xs in by_lemma.items():
+        _match, entry = data.lane_lemma.get(xs[0]["lemma"], (None, None))
+        if entry is not None:
+            quran[entry].append((lem, len(xs)))
+
+    def pointer_only(a):
+        return all(e["kind"] == "pointer" for e in a["entries"])
+
+    anchor = {a["heading"]: f"lane-a{a['lane_id']}" for a in arts if not pointer_only(a)}
+
+    def see(text):
+        out, last = [], 0
+        for m in LANE_POINTER.finditer(text):
+            word = f'<bdi lang="ar">{E(m.group(1))}</bdi>'
+            if m.group(1) in anchor:
+                word = f'<a href="#{anchor[m.group(1)]}">{word}</a>'
+            out += [lane_spans(text[last:m.start()]), "See ", word]
+            last = m.end()
+        return "".join(out) + lane_spans(text[last:])
+
+    blocks, pointers = [], []
+    for a in sorted(arts, key=lambda a: (pointer_only(a), a["supplement"], a["page"] or 0)):
+        if pointer_only(a):
+            for e in a["entries"]:
+                pointers.append(
+                    f'<p class="lane-ptr" id="lane-{e["nodeid"]}">Onder {ar(a["heading"])} '
+                    f'({lane_pages(e)}) verwijst Lane alleen door: {see(e["text"])}</p>')
+            continue
+        items = []
+        for e in a["entries"]:
+            meta = " · ".join(x for x in (lane_form(e["itype"]), lane_pages(e)) if x)
+            here = ", ".join(f'<bdi lang="ar">{E(lem)}</bdi> {nl(n)}×'
+                             for lem, n in sorted(quran.get(e["id"], []), key=lambda t: -t[1]))
+            if here:
+                here = f' <span class="lane-q">Koran: {here}</span>'
+            items.append(
+                f'<details class="lane-e" id="lane-{e["nodeid"]}"><summary>'
+                f'<bdi lang="ar" class="lane-hw">{E(e["headword"])}</bdi> '
+                f'<span class="muted">{meta}</span>{here}</summary>'
+                f'<div class="lane-text">{lane_text(e["text"])}</div></details>')
+        n = len(a["entries"])
+        where = "Supplement, " if a["supplement"] else ""
+        blocks.append(
+            f'<div class="lane-art" id="lane-a{a["lane_id"]}"><h3>{ar(a["heading"])} '
+            f'<span class="muted">{where}{lane_pages(a)} · {n} {"ingang" if n == 1 else "ingangen"}'
+            f'</span></h3>{"".join(items)}</div>')
+    sources = gh_slug("8. Lane's Arabic–English Lexicon")
+    return f"""<section class="lane"><h2 id="lane">Lane's Lexicon</h2>
+<p class="muted">Wat de klassieke Arabische woordenboeken over de wortel zeggen, in het Engels
+samengebracht door Edward William Lane (1863–1893). Elke regel is een woord dat hij behandelt; klik
+om de ingang te lezen. Bij een ingang staat <span class="lane-q">Koran</span> als hij die van een lemma
+uit de tabel hierboven is: dat verband is met regels gelegd, en met de hand waar die twijfelden.
+Een pijl ↓ voor een woord zegt dat het een eigen ingang heeft.</p>
+<p><button type="button" class="lane-all" hidden>Alles openen</button></p>
+{''.join(blocks)}{''.join(pointers)}
+<p class="src">Tekst: E. W. Lane, <i>An Arabic–English Lexicon</i> (1863–1893), publiek domein, in de
+digitale editie van de Perseus Digital Library (CC BY-SA 3.0 US), verbeterd door het Lane's
+Lexicon-project (GPL v3). Zie <a href="{p}over/bronnen/#{sources}">de bronnen</a>.</p></section>"""
 
 
 # ── analysis overviews ──────────────────────────────────────────────────────
@@ -1222,8 +1417,13 @@ def build_404(site, base):
 
 
 # ── the check ───────────────────────────────────────────────────────────────
-HREF = re.compile(r'(?:href|src)="([^"]*)"')
-IDS = re.compile(r'\bid="([^"]*)"')
+# an attribute in either quotes: the pages use both
+HREF = re.compile(r'''(?:href|src)=(?:"([^"]*)"|'([^']*)')''')
+IDS = re.compile(r'''\bid=(?:"([^"]*)"|'([^']*)')''')
+
+
+def attrs(pattern, text):
+    return [html.unescape(a or b) for a, b in pattern.findall(text)]
 
 
 def check_links(out):
@@ -1238,8 +1438,8 @@ def check_links(out):
         if f.name == "404.html":
             continue
         text = f.read_text(encoding="utf-8")
-        ids[f] = {html.unescape(i) for i in IDS.findall(text)}
-        links.extend((f, html.unescape(h)) for h in HREF.findall(text))
+        ids[f] = set(attrs(IDS, text))
+        links.extend((f, h) for h in attrs(HREF, text))
     broken = []
     for page, link in links:
         if re.match(r"[a-z]+:", link) or link.startswith("//"):
@@ -1252,7 +1452,7 @@ def check_links(out):
             broken.append((page, link))
         elif anchor and target.suffix == ".html":
             if target not in ids:
-                ids[target] = {html.unescape(i) for i in IDS.findall(target.read_text(encoding="utf-8"))}
+                ids[target] = set(attrs(IDS, target.read_text(encoding="utf-8")))
             if anchor not in ids[target]:
                 broken.append((page, link))
     return len(links), broken

@@ -340,10 +340,15 @@ and needs `streamlit` and `pandas`.
 like the books: every document in it — the books, the findings, this README —
 and a page for every sura, verse and root. A verse page holds every layer the
 database has for that verse: the words with their glosses, the morphology and
-the treebank relations, the wujuh citations, the riwaya differences against
-Hafs and al-Nahhas' i'rab. It reads `quran.db` read-only and writes about
-8,000 pages to `_site/`, which is not committed. Search runs in the browser,
-on an index the build writes alongside.
+the treebank relations, the entry Lane's Lexicon gives each word's lemma, the
+wujuh citations, the riwaya differences against Hafs and al-Nahhas' i'rab. A
+root page holds the root's lemmas, where they stand, its wujuh, and Lane's
+article on it, each entry folded under an anchor of its own: `#lane-` and the
+Perseus node id, so `wortel/ss-m-d/#lane-n24896` is the entry صَمَدٌ, which
+the verse pages link to. It reads `quran.db` and `lane.db` read-only (without
+`lane.db` it builds the site without Lane) and writes about 8,000 pages to
+`_site/`, which is not committed. Search runs in the browser, on an index the
+build writes alongside.
 
 ```sh
 pip install -r site/requirements.txt   # markdown-it-py, for the site only
@@ -1180,7 +1185,7 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `analyses.py` | reproduces every finding in `BEVINDINGEN.md` (`--all`, or one by name); `mushaf` counts what the eight source packages encode, which is where the transliteration's rules come from |
 | `sarf_examples.py` | generates the paradigm tables in `docs/sarf-nl.md` from the corpus: by root type (default), and `abwab`, `forms`, `quad`, `bab-paradigms`, `form-paradigms` |
 | `sarf_video.py` | the film of the sarf book: writes `video/sarf_data.js` (every count and Quranic example the film shows) from the database, then renders `video/sarf.mp4` with `video/render.cjs`; `--data` for the data alone, `--stills` for single frames |
-| `site/build_site.py` | the website: every document, and a page for every sura, verse and root, as static HTML in `_site/`; needs `site/requirements.txt`; not a build step |
+| `site/build_site.py` | the website: every document, and a page for every sura, verse and root, Lane's articles on the root pages, as static HTML in `_site/`; needs `site/requirements.txt`; not a build step |
 | `nahw_examples.py` | generates the tables in `docs/nahw-nl.md` from `syntax`, `corpus` and `riwaya_diff`: `relations`, `nawasikh`, `cases`, `muqaddar`, `faail`, `rel <label>`, `irab-diff`, `irab-book`, `irab-mabni` |
 
 `docs/hafs-warsh.md` is the reviewable form of the riwaya comparison: the
