@@ -166,6 +166,7 @@ p[dir="rtl"] { font-size: 1.25em; line-height: 2; }
 .table-wrap tr:last-child td { border-bottom: 0; }
 .table-wrap td[dir="rtl"], .table-wrap th[dir="rtl"], .ar-cell { text-align: right; font-size: 1.15rem; }
 .table-wrap td.ar-cell, .table-wrap th.ar-h { text-align: right; }
+.table-wrap td.ar-cell { line-height: 1.85; padding-top: .3rem; padding-bottom: .3rem; }
 .mix-cell .ar { font-size: 1.15rem; }
 .table-wrap td[style*="right"], td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.narrow { width: auto; }
@@ -223,6 +224,8 @@ details > summary { cursor: pointer; color: var(--accent); }
 .sense ul { margin: .2rem 0 .4rem; padding-left: 1.1rem; }
 .sense li { margin: .25rem 0; line-height: 1.9; }
 .works { color: var(--gold); font-size: .85rem; letter-spacing: .1em; font-family: var(--sans); }
+.root-head h1 { line-height: 1.9; margin-bottom: .6rem; }
+.root-head .meta { margin-top: 0; }
 .root-head h1 .title-ar { font-size: 1.6em; margin: 0 .4rem 0 0; color: var(--accent); }
 
 /* film */
