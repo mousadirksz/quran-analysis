@@ -1087,7 +1087,8 @@ def lane_links(cur, args):
     corpus_roots = {r[0] for r in cur.execute(
         "SELECT DISTINCT root_ar FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''")}
     try:
-        wanted = parse_lane.link_roots(roots, corpus_roots, review)
+        pointers = parse_lane.pointer_targets(roots, parse_lane.read_entries())
+        wanted = parse_lane.link_roots(roots, corpus_roots, review, pointers)
     except SystemExit as exc:
         raise Failed(str(exc))
     stored = {(r, i): m for r, i, m in cur.execute(
@@ -1107,6 +1108,69 @@ def lane_links(cur, args):
                format(len(stored), ","),
                ", ".join("%s %s" % (m, format(by_match[m], ","))
                          for m in parse_lane.MATCHES if by_match[m]), without))
+
+
+@check("Lane's Lexicon: word links")
+def lane_word_links(cur, args):
+    """lane_lemma_map must be exactly what link_lane_lemmas.py's rules and
+    lane_lemma_review.tsv give for the lemmas of this database, recomputed
+    like the root links: a lemma that quietly loses its entry still has a
+    table full of plausible rows around it, and the rules ride on lane.db
+    and lane_root_map, either of which can be rebuilt without them.
+
+    Then what a hand edit or an old build could break and the comparison
+    would only report as a difference: one row for every corpus lemma that
+    has a root; an entry that exists and stands in the article the row
+    names; for every link a rule made, an article of the lemma's own root (a
+    hand verdict may send the reader to another root's article, with its
+    reason in the review file); and no rule the script does not know."""
+    require_tables(cur, "lane_lemma_map", "lane_root_map", "corpus")
+    if not lane_attached(cur):
+        raise Skipped("lane.db is not beside the database")
+    import link_lane_lemmas
+    try:
+        wanted = link_lane_lemmas.link_lemmas(cur, link_lane_lemmas.read_review())
+    except SystemExit as exc:
+        raise Failed(str(exc))
+    stored = {r[0]: tuple(r[1:]) for r in cur.execute(
+        "SELECT lemma, lemma_ar, root_ar, entry_id, lane_id, match FROM lane_lemma_map")}
+    if stored != wanted:
+        differ = sorted(k for k in set(stored) | set(wanted) if stored.get(k) != wanted.get(k))
+        raise Failed("lane_lemma_map does not follow the rules and the review file "
+                     "(%d lemmas differ, e.g. %s: %s where the rules give %s); "
+                     "run link_lane_lemmas.py"
+                     % (len(differ), differ[0], stored.get(differ[0]), wanted.get(differ[0])))
+    expect_none(cur, "corpus lemma with a root and no row",
+                "SELECT DISTINCT lemma FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''"
+                " AND lemma IS NOT NULL AND lemma NOT IN (SELECT lemma FROM lane_lemma_map)")
+    expect_none(cur, "entry not in lane.db, or in another article than the row says",
+                "SELECT m.lemma, m.entry_id, m.lane_id FROM lane_lemma_map m"
+                " LEFT JOIN lane.lane_entries e ON e.id = m.entry_id"
+                " WHERE m.entry_id IS NOT NULL AND (e.id IS NULL OR e.lane_id IS NOT m.lane_id)")
+    expect_none(cur, "rule linking a lemma to an article of another root",
+                "SELECT m.lemma, m.root_ar, m.lane_id FROM lane_lemma_map m"
+                " WHERE m.entry_id IS NOT NULL AND m.match <> 'review' AND NOT EXISTS"
+                " (SELECT 1 FROM lane_root_map r WHERE r.root_ar = m.root_ar AND r.lane_id = m.lane_id)")
+    expect_none(cur, "match that says no entry beside an entry, or the other way round",
+                "SELECT lemma, entry_id, match FROM lane_lemma_map"
+                " WHERE (entry_id IS NULL) <> (lane_id IS NULL)"
+                " OR (entry_id IS NULL AND match NOT IN ('none', 'no_article', 'review'))"
+                " OR (entry_id IS NOT NULL AND match IN ('none', 'no_article'))")
+    known = link_lane_lemmas.MATCHES
+    expect_none(cur, "unknown match",
+                "SELECT DISTINCT match FROM lane_lemma_map WHERE match NOT IN (%s)"
+                % placeholders(known), known)
+    lemmas, linked, words, linked_words = cur.execute(
+        "SELECT COUNT(DISTINCT m.lemma), COUNT(DISTINCT CASE WHEN m.entry_id IS NOT NULL"
+        " THEN m.lemma END), COUNT(*), SUM(m.entry_id IS NOT NULL)"
+        " FROM lane_lemma_map m JOIN corpus c ON c.lemma = m.lemma").fetchone()
+    by_match = Counter(m for _, _, _, _, m in stored.values())
+    return ("%s of %s corpus lemmas with a root have an entry, carrying %s of %s stems "
+            "(%.1f%%); by rule: %s"
+            % (format(linked, ","), format(lemmas, ","), format(linked_words, ","),
+               format(words, ","), 100 * linked_words / words,
+               ", ".join("%s %s" % (m, format(by_match[m], ","))
+                         for m in known if by_match[m])))
 
 
 def quoted_words(text, verses, extra=None):
@@ -1302,14 +1366,57 @@ def lane_figures(cur):
         ("rebuilt phrases in the other order", po["perseus"], [
             r"the mushaf's in [\d.,]+ and\s+the other order in ([\d.,]+)"]),
     ]
+    # The two match tables share the shape `| match | n | n |` and the name
+    # `review`, so each pattern is held to its own table: from the table's
+    # heading up to the next heading, which is what [^#]*? cannot cross.
     for match in parse_lane.MATCHES:
         links, roots = cur.execute(
             "SELECT COUNT(*), COUNT(DISTINCT root_ar) FROM lane_root_map WHERE match = ?",
             (match,)).fetchone()
+        row = r"Table `lane_root_map`[^#]*?\| `%s` \| " % match
         figures.append(("lane_root_map %s links" % match, links,
-                        [r"\| `%s` \| ([\d.,]+) \| [\d.,]+ \|" % match]))
+                        [row + r"([\d.,]+) \| [\d.,]+ \|"]))
         figures.append(("lane_root_map %s roots" % match, roots,
-                        [r"\| `%s` \| [\d.,]+ \| ([\d.,]+) \|" % match]))
+                        [row + r"[\d.,]+ \| ([\d.,]+) \|"]))
+    if "lane_lemma_map" in {n for (n,) in cur.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'")}:
+        figures += lane_word_figures(cur)
+    return figures
+
+
+def lane_word_figures(cur):
+    """The figures README quotes about lane_lemma_map: its match table,
+    lemmas and stems per rule, and the coverage it gives."""
+    import link_lane_lemmas
+    linked = "SELECT lemma FROM lane_lemma_map WHERE entry_id IS NOT NULL"
+    late = "('ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي')"
+    figures = [
+        ("lane_lemma_map rows", "SELECT COUNT(*) FROM lane_lemma_map", [
+            r"Table `lane_lemma_map` — ([\d.,]+) rows"]),
+        ("corpus lemmas with a Lane entry", "SELECT COUNT(*) FROM (%s)" % linked, [
+            r"([\d.,]+) of the [\d.,]+ lemmas that have a root\s+have an entry"]),
+        ("corpus lemmas with a root, beside Lane", "SELECT COUNT(*) FROM lane_lemma_map", [
+            r"[\d.,]+ of the ([\d.,]+) lemmas that have a root\s+have an entry"]),
+        ("stems whose lemma has a Lane entry",
+         "SELECT COUNT(*) FROM corpus WHERE lemma IN (%s)" % linked, [
+            r"carrying ([\d.,]+) of those\s+stems"]),
+        ("lemmas without an entry",
+         "SELECT COUNT(*) FROM lane_lemma_map WHERE match = 'none'", [
+            r"[\d.,]+ of those ([\d.,]+) lemmas are\s+under"]),
+        ("lemmas without an entry, under roots from qaf on",
+         "SELECT COUNT(*) FROM lane_lemma_map WHERE match = 'none'"
+         " AND substr(root_ar, 1, 1) IN " + late, [
+            r"([\d.,]+) of those [\d.,]+ lemmas are\s+under"]),
+    ]
+    for match in link_lane_lemmas.MATCHES:
+        lemmas, stems = cur.execute(
+            "SELECT COUNT(DISTINCT m.lemma), COUNT(c.lemma) FROM lane_lemma_map m"
+            " JOIN corpus c ON c.lemma = m.lemma WHERE m.match = ?", (match,)).fetchone()
+        row = r"Table `lane_lemma_map`[^#]*?\| `%s` \| " % match
+        figures.append(("lane_lemma_map %s lemmas" % match, lemmas,
+                        [row + r"([\d.,]+) \| [\d.,]+ \|"]))
+        figures.append(("lane_lemma_map %s stems" % match, stems,
+                        [row + r"[\d.,]+ \| ([\d.,]+) \|"]))
     return figures
 
 

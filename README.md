@@ -23,8 +23,9 @@ It combines four layers:
 Alongside them sit reference tables for suras, verses, ajza' and ahzab.
 
 Beside `quran.db` sits a second database, `lane.db`: the whole of Lane's
-*Arabic–English Lexicon*, 47,919 entries under 5,160 root articles, with two
-small tables in `quran.db` saying which article belongs to which corpus root.
+*Arabic–English Lexicon*, 47,919 entries under 5,160 root articles, with
+three small tables in `quran.db` saying which article belongs to which corpus
+root, and which entry to which lemma.
 It is a file of its own only because the two together would pass GitHub's
 limit of 100 MiB per file; see *Lane's Lexicon* under Schema.
 
@@ -266,6 +267,34 @@ ORDER BY c.ayah, c.word;
 4  5  احد  احد    26  exact
 ```
 
+**11. The entry Lane writes on each word of a verse.** `lane_lemma_map` goes
+one step below the root: it names the entry of the article that treats the
+word's lemma, and `match` says how it was found. كُفُو is Hafs' كُفُوًا, with
+a waw for the hamza of كُفُؤًا, which no rule can match with Lane's spelling;
+`lane_lemma_review.tsv` links it by hand.
+
+```sql
+SELECT c.ayah, c.word, m.lemma_ar, e.headword, e.page, m.match
+FROM corpus c
+JOIN lane_lemma_map m ON m.lemma = c.lemma
+JOIN lane.lane_entries e ON e.id = m.entry_id
+WHERE c.surah = 112
+ORDER BY c.ayah, c.word;
+```
+
+```
+1  1  قَالَ   قَالَ   2994  verb_form
+1  3  ٱللَّه  اللّٰهُ    83  vowels
+1  4  أَحَد   أَحَدٌ     27  headword
+2  1  ٱللَّه  اللّٰهُ    83  vowels
+2  2  صَّمَد   صَمَدٌ   1727  headword
+3  2  وَلَدَ   وَلَدَتْ  2966  verb_form
+3  4  وَلَدَ   وَلَدَتْ  2966  verb_form
+4  2  كَانَ   كَانَ   3004  verb_form
+4  4  كُفُو   كَفَآءٌ  2618  review
+4  5  أَحَد   أَحَدٌ     27  headword
+```
+
 ### Building the database
 
 `build.py` is the canonical runner: it executes every step in order, stops at
@@ -311,10 +340,15 @@ and needs `streamlit` and `pandas`.
 like the books: every document in it — the books, the findings, this README —
 and a page for every sura, verse and root. A verse page holds every layer the
 database has for that verse: the words with their glosses, the morphology and
-the treebank relations, the wujuh citations, the riwaya differences against
-Hafs and al-Nahhas' i'rab. It reads `quran.db` read-only and writes about
-8,000 pages to `_site/`, which is not committed. Search runs in the browser,
-on an index the build writes alongside.
+the treebank relations, the entry Lane's Lexicon gives each word's lemma, the
+wujuh citations, the riwaya differences against Hafs and al-Nahhas' i'rab. A
+root page holds the root's lemmas, where they stand, its wujuh, and Lane's
+article on it, each entry folded under an anchor of its own: `#lane-` and the
+Perseus node id, so `wortel/ss-m-d/#lane-n24896` is the entry صَمَدٌ, which
+the verse pages link to. It reads `quran.db` and `lane.db` read-only (without
+`lane.db` it builds the site without Lane) and writes about 8,000 pages to
+`_site/`, which is not committed. Search runs in the browser, on an index the
+build writes alongside.
 
 ```sh
 pip install -r site/requirements.txt   # markdown-it-py, for the site only
@@ -790,7 +824,7 @@ largest group among them is the hamz of `an-nabii'` and `an-nubuu'a`, which
 Naafi' applies at every place that word occurs and which is
 therefore a rule and not a word-by-word choice.
 
-### Lane's Lexicon — `lane_roots`, `lane_root_map` and `lane.db`
+### Lane's Lexicon — `lane_roots`, `lane_root_map`, `lane_lemma_map` and `lane.db`
 
 E. W. Lane's *An Arabic–English Lexicon* (London, 1863–1893; eight parts,
 3,064 pages) is the reference dictionary of classical Arabic in English. Lane
@@ -807,8 +841,8 @@ the Supplement is where the article is.
 The text here is the Perseus Digital Library's digitization as corrected by the
 Lane's Lexicon project; `SOURCES.md` says which edition and what was checked.
 It is split over two files because of its size: the text, 28 MB rendered, goes
-into `lane.db`, and `quran.db`, at 96 MB, keeps only the two tables that say
-which root has which article. GitHub refuses any file over 100 MiB, so the
+into `lane.db`, and `quran.db`, at 96 MB, keeps only the three tables that say
+which root has which article and which lemma which entry. GitHub refuses any file over 100 MiB, so the
 text could not have gone into `quran.db`, and the next large layer cannot
 either.
 
@@ -824,7 +858,7 @@ either.
 | `page`, `page_end` | the pages the article runs over: those of its first and last entry (see `lane_entries.page`). The source's own root page disagrees with the page breaks for two roots in five and is used only for the 12 articles that have no entry of their own |
 | `n_entries` | how many entries `lane.db` holds for the article |
 
-#### Table `lane_root_map` — 1,652 rows, corpus root to article
+#### Table `lane_root_map` — 1,666 rows, corpus root to article
 
 | Column | Meaning |
 |---|---|
@@ -842,6 +876,7 @@ treats `زلزل` under `زل`, which is also the article for `زلل`.
 | `doubled` | 157 | 153 | a two-letter heading is a doubled root: `رب` for `ربب` |
 | `reduplicated` | 15 | 15 | the reduplicated quadriliteral, which Lane treats under the doubled root: `زل` for `زلزل` |
 | `weak_final` | 6 | 6 | a corpus root in final waw that nothing above links, served by Lane's heading in alif maqsura: `قسى` for `قسو` |
+| `pointer` | 14 | 14 | a root linked above to articles that all say only "See X" is linked to X as well. They are all roots in final ya that Lane treats with their twin in final waw: `سعى` says "See سعو", so `سعي` has both |
 | `review` | 6 | 6 | read and decided by hand in `lane_root_review.tsv`, with the reason: `ثوب` for `ثيب`, where Lane files the word |
 
 Of the 1,642 roots in `corpus`, 1,625 have an article. The other 17 have a
@@ -850,6 +885,60 @@ the reader to the Supplement and the Supplement has no such heading — and
 `parse_lane.py` refuses to build while any root is linked by no rule and
 decided by nobody. A root that a rule links later makes its review row
 stale, which stops the build too.
+
+#### Table `lane_lemma_map` — 4,657 rows, corpus lemma to entry
+
+An article is long — كتب has 50 entries — and the reader of a verse wants the
+one about the word in front of them. `link_lane_lemmas.py` links every lemma
+of `corpus` that has a root to that entry.
+
+| Column | Meaning |
+|---|---|
+| `lemma` | a lemma of `corpus` that has a root, as `corpus.lemma` writes it; the primary key |
+| `lemma_ar` | the same lemma in Arabic script, as in `corpus.lemma_ar` |
+| `root_ar` | its root, as in `corpus.root_ar` |
+| `entry_id` | the entry that treats the lemma: an `id` of `lane.lane_entries`. NULL where none does |
+| `lane_id` | the article that entry stands in, as in `lane_roots`; NULL with `entry_id` |
+| `match` | the rule that made the link (below) |
+
+The rules compare the lemma as the corpus spells it with Lane's headwords and
+with the words Lane lists inside an entry. The corpus writes the Uthmani
+spelling of the mushaf and Lane the spelling of the lexicographers, so both
+are first brought to one form, vowels kept: the seats of hamza, the madda,
+alif wasla, the dagger alif and alif maqsura are written one way, and tanwin
+and the case ending come off. A shadda always has to agree, because it is a
+doubled consonant. A verb goes to the paragraph of its form; for a noun the
+rules are tried in the order of the table, and the first that finds wins.
+
+| `match` | Lemmas | Stems | Meaning |
+|---|--:|--:|---|
+| `headword` | 1,945 | 22,600 | the lemma is the entry's headword: `مَائِدَةٌ` for مَآئِدَة |
+| `vowels` | 65 | 3,904 | the same letters, and every vowel both write agrees: Lane prints many headwords half vocalized (`أَمينٌ` for أَمِين) |
+| `spelling` | 21 | 38 | the mushaf's open ta: `حَسْرَةٌ` for حَسْرَت |
+| `inflection` | 299 | 1,096 | a regular ending comes off and leaves a headword: a sound plural or a dual (`كَارِهٌ` for كَٰرِهُون), and, where no entry lists the lemma, a plural in ات or a feminine in ة |
+| `listed` | 312 | 984 | an entry lists the lemma after "pl.", "fem.", "inf. n." and the like: آبَاء, a plural listed under `أَبٌ` |
+| `derived_form` | 266 | 674 | a participle or verbal noun goes to the paragraph of its verb's form: تَفْجِير to `فجّرهُ`, form II |
+| `text` | 56 | 381 | the first entry whose text has the lemma in it at all: the weakest rule, and every link it makes was read by hand |
+| `verb_form` | 1,405 | 18,753 | a verb goes to the paragraph of its form; form I falls back on the quadriliteral `Q. 1` |
+| `verb_first` | 1 | 271 | form I where the edition left Lane's "1" off: the article opens with the verb unnumbered (`رَأَى` for رَءَا) |
+| `review` | 34 | 271 | decided by hand in `lane_lemma_review.tsv`, with the reason: an entry, or none |
+| `none` | 231 | 958 | no entry names the lemma; the root's article is all there is |
+| `no_article` | 22 | 38 | the root has no article (see `lane_root_map`) |
+
+Lane numbers a verb's paragraphs by form, and the corpus gives each verb its
+form, but not always rightly: it has تَعَٰلَىٰ as form I twenty times. Where it
+says form I and the spelling says otherwise — تَفَعَّلَ is form V, تَفَاعَلَ form
+VI, فَعَّلَ form II, and أَفْعَلَ form IV where every word of the lemma is a
+perfect — the spelling decides. Where two entries fit equally
+(`جُنْدٌ` has two), and where the rules were found to link a wrong one,
+`lane_lemma_review.tsv` decides, with the reason; `link_lane_lemmas.py`
+refuses to build while a lemma is ambiguous and undecided, or while a verdict
+says what the rules already say.
+
+`none` is mostly the thin part of Lane: 186 of those 231 lemmas are under
+roots from qaf on, which Lane-Poole published from Lane's drafts. A link
+names the entry, not the sense: where an entry gives a word five meanings,
+which one a verse uses is a reading, as it is for the article.
 
 #### `lane.db`: table `lane_entries` — 47,919 rows, one per entry
 
@@ -910,11 +999,13 @@ Within the `corpus` table itself: 27,947 of 77,915 stems carry no root (36%) —
 the particles, the pronouns, and the names the corpus leaves unanalysed. There
 are 1,642 distinct roots, of which 450 (27%) have an entry in a wujuh work.
 
-Lane's Lexicon is ordered by root, not by verse, so its coverage is a count of
-roots: 1,625 of the 1,642 roots have an article (`lane_root_map`), and those
-roots carry 49,930 of the 49,968 stems that have a root at all. An article
-covers every word of its root; which of its entries speaks to a given verse is
-a reading, not something a join can tell.
+Lane's Lexicon is ordered by root, not by verse, so its coverage is first a
+count of roots: 1,625 of the 1,642 roots have an article (`lane_root_map`), and
+those roots carry 49,930 of the 49,968 stems that have a root at all. Within
+the articles, 4,403 of the 4,657 lemmas that have a root have an entry of
+their own (`lane_lemma_map`), carrying 48,971 of those stems; the others have
+their root's article and no more. Which sense of an entry a verse uses is a
+reading, not something a join can tell.
 
 **Layers that do not exist here at all**, and would have to come from elsewhere:
 
@@ -1081,6 +1172,9 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `parse_treebank.py` | loads the Extended Quranic Treebank into `syntax` (optional step) |
 | `parse_lane.py` | Lane's Lexicon: writes `lane.db` (`lane_entries`, `lane_meta`) beside the database and `lane_roots` and `lane_root_map` into it; refuses to build while a corpus root is linked by no rule and has no row in `lane_root_review.tsv` (optional step) |
 | `lane_root_review.tsv` | the verdict on each corpus root the linking rules leave unlinked: linked by hand to the article where Lane treats it, or no article, with the reason; read by `parse_lane.py` |
+| `link_lane_lemmas.py` | links every corpus lemma that has a root to the entry of Lane's Lexicon that treats it, and writes `lane_lemma_map`; refuses to build while a lemma fits two entries and has no row in `lane_lemma_review.tsv` (optional step, after `parse_lane.py`) |
+| `lane_lemma_review.tsv` | the verdict on each lemma where the rules find two entries with equal right, or were found to link the wrong one: the entry, or none, with the reason; read by `link_lane_lemmas.py` |
+| `test_lane_lemmas.py` | unit tests for the rules of `link_lane_lemmas.py`, one case per rule and one per repair, each naming a lemma by its key in `corpus.lemma` and an entry by its node id (optional step, runs after `link_lane_lemmas.py`) |
 | `extract_lane.py` | extracts the two Lane source files in `sources/` from the Lane's Lexicon project's database (not part of the build; run only for a new release of that database) |
 | `compare_riwayat.py` | aligns all 28 pairs of the eight riwayat word by word and builds `riwayat` and `riwaya_diff`; classifies all 28; `--markdown` rewrites `docs/hafs-warsh.md` (optional step) |
 | `riwaya_translit.py` | the transliteration the riwaya comparison runs on; a module, not a build step |
@@ -1091,7 +1185,7 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `analyses.py` | reproduces every finding in `BEVINDINGEN.md` (`--all`, or one by name); `mushaf` counts what the eight source packages encode, which is where the transliteration's rules come from |
 | `sarf_examples.py` | generates the paradigm tables in `docs/sarf-nl.md` from the corpus: by root type (default), and `abwab`, `forms`, `quad`, `bab-paradigms`, `form-paradigms` |
 | `sarf_video.py` | the film of the sarf book: writes `video/sarf_data.js` (every count and Quranic example the film shows) from the database, then renders `video/sarf.mp4` with `video/render.cjs`; `--data` for the data alone, `--stills` for single frames |
-| `site/build_site.py` | the website: every document, and a page for every sura, verse and root, as static HTML in `_site/`; needs `site/requirements.txt`; not a build step |
+| `site/build_site.py` | the website: every document, and a page for every sura, verse and root, Lane's articles on the root pages, as static HTML in `_site/`; needs `site/requirements.txt`; not a build step |
 | `nahw_examples.py` | generates the tables in `docs/nahw-nl.md` from `syntax`, `corpus` and `riwaya_diff`: `relations`, `nawasikh`, `cases`, `muqaddar`, `faail`, `rel <label>`, `irab-diff`, `irab-book`, `irab-mabni` |
 
 `docs/hafs-warsh.md` is the reviewable form of the riwaya comparison: the
@@ -1313,14 +1407,26 @@ those verses are 4:163 and 17:55, and his "xi. 46" is 11:44. Nothing in
 `lane.db` converts them: a Lane reference cannot be joined to `verses` as it
 stands.
 
-**The link is by root, and Lane's coverage thins out after qaf.** An article
-covers every word of its root, and `lane_root_map` says no more than which
-article that is. The main text from qaf on was published from Lane's drafts,
+**Lane's coverage thins out after qaf.** The main text from qaf on was
+published from Lane's drafts,
 and for whole runs of roots it says only "See Supplement"; the edition drops
 those pointers, so such a root links to its Supplement article where there is
 one and has no article where there is not. That is 12 of the 17 roots
 without an article, each with its run named in `lane_root_review.tsv`, and
-all 17 are rare: they carry 38 of the 49,968 stems that have a root.
+all 17 are rare: they carry 38 of the 49,968 stems that have a root. The
+drafts also leave out many of a root's words, which is where most of the
+lemmas without an entry of their own are (`none` in `lane_lemma_map`).
+
+**A word's entry is found by comparing spellings.** Spelling is not meaning:
+the corpus writes ذَنب without a vowel on the nun, and Lane has ذَنْبٌ, the sin,
+and ذَنَبٌ, the tail. Where two entries fit, the build stops until
+`lane_lemma_review.tsv` decides; but a rule that finds one wrong entry finds it
+with confidence. Every link of the weakest rule, `text`, was read, and samples
+of the others; what was wrong is corrected, in the rules or in the review
+file, and what nobody read may still hold an error. The link also follows the
+corpus' lemma, and the corpus sometimes files two words under one: its
+أَغْنَىٰ holds the form IV perfect and four imperfects of form I, which share
+one entry.
 
 **Word order is unreliable where the edition rebuilt a phrase.** Where Lane
 marks a word inside a quoted Arabic phrase with an arrow (it has its own

@@ -268,7 +268,7 @@ in Lane's English, under the root it belongs to.
 | **Obtained from** | https://github.com/laneslexicon/LexiconDatabase, tag `v1.0.9`, file `lexicon.sqlite.zip` (SHA-256 `eff9e0528572a1d2d4bc7097da78d938d6db444b0e99e8f1ef4f010c8ab15463`), which unzips to `lexicon.sqlite` (SHA-256 `a16651d5381bbeccf5e26a58a3be77f36e5225374404117835abef90b791ef49`) |
 | **Files in this repo** | `sources/lane_roots.tsv` (its `root` table) and `sources/lane_entries.jsonl.gz` (its `entry` table), both written by `extract_lane.py`, values unaltered |
 | **Licence** | the printed work is in the public domain; the Perseus digitization is CC BY-SA 3.0 US; the project's database is distributed under the GNU General Public License v3 |
-| **Loaded by** | `parse_lane.py` → `lane.db` (`lane_entries`, `lane_meta`), and `lane_roots`, `lane_root_map` in `quran.db` |
+| **Loaded by** | `parse_lane.py` → `lane.db` (`lane_entries`, `lane_meta`), and `lane_roots`, `lane_root_map` in `quran.db`; `link_lane_lemmas.py` → `lane_lemma_map` in `quran.db` |
 
 **Why this edition and not the Perseus TEI itself.** The Perseus site
 disallows automated fetching, and Perseus' own GitHub repository of lexica
@@ -360,7 +360,8 @@ because a source states them. Each is reproducible from the scripts named.
 | `riwaya_diff.translit_a` / `translit_b` | a phonemic transliteration of each word, so that two mushaf orthographies can be compared on what they say rather than on how they spell it | `riwaya_translit.py` |
 | `riwaya_diff.class` / `kind` | which rule of recitation or of notation explains a difference, and therefore whether it is usul, notation or farsh; no source states this classification | `compare_riwayat.py` |
 | `riwayat.qari_*` | which reader each transmitter transmits from, and the death dates; standard reference data, corrected against the complex's own release notes | `compare_riwayat.py` |
-| `lane_root_map` | which Lane article treats which corpus root: four spelling rules, and a reviewed list for the roots they leave over, with `match` recording which | `parse_lane.py`, `lane_root_review.tsv` |
+| `lane_root_map` | which Lane article treats which corpus root: four spelling rules, a rule that follows an article saying only "See X" to X, and a reviewed list for the roots they leave over, with `match` recording which | `parse_lane.py`, `lane_root_review.tsv` |
+| `lane_lemma_map` | which entry of an article treats which corpus lemma: rules that compare the corpus' spelling with Lane's headwords and with the words he lists in an entry, the verb's form for a verb, and a reviewed list where two entries fit or a rule was found wrong, with `match` recording which | `link_lane_lemmas.py`, `lane_lemma_review.tsv` |
 | `lane_roots.page`, `page_end`; `lane_entries.page`, `page_end` | the pages of the print, from the page breaks inside the entries; the source's own page columns are not used for this | `parse_lane.py` |
 | `lane_entries.text` | the TEI of each entry rendered as plain text: the arrow restored before a cross-referenced word, the aorist vowel written as Lane prints it, verse lines joined with ` / `, the digitizers' notes in braces | `parse_lane.py` |
 | `lane_entries.seq`, `rebuilt_phrases` | the order of the print, and the count of phrases the edition rebuilt around an arrowed word | `parse_lane.py` |

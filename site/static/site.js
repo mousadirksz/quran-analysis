@@ -88,6 +88,30 @@
     follow();
   }
 
+  /* Lane's entries on a root page: a link to one opens it, also when it is
+     followed a second time, and a button opens or closes them all */
+  function openEntry(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (el && el.tagName === "DETAILS") el.open = true;
+  }
+  openEntry(decodeURIComponent(window.location.hash.slice(1)));
+  window.addEventListener("hashchange", function () {
+    openEntry(decodeURIComponent(window.location.hash.slice(1)));
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#lane-"]') : null;
+    if (a) openEntry(decodeURIComponent(a.hash.slice(1)));
+  });
+  document.querySelectorAll("button.lane-all").forEach(function (b) {
+    var all = b.closest("section").querySelectorAll("details.lane-e"), open = false;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      open = !open;
+      all.forEach(function (d) { d.open = open; });
+      b.textContent = open ? "Alles sluiten" : "Alles openen";
+    });
+  });
+
   /* search */
   var q = document.getElementById("q");
   var out = document.getElementById("results");
