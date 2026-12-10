@@ -73,6 +73,12 @@ STEPS = [
     ("parse_askari.py", False, ("sources/askari_wujuh_src.txt",)),
     ("parse_irab.py", False, ("sources/nahhas_irab.txt",)),
     ("parse_treebank.py", False, ("sources/treebank_eqtb.tsv.gz",)),
+    # Lane's Lexicon: writes lane.db beside quran.db, and lane_roots and
+    # lane_root_map into it. It needs only the corpus roots, so it can stand
+    # anywhere after to_sqlite.py; lane_root_review.tsv is an input like the
+    # sources, because without it every root no rule links stops the step.
+    ("parse_lane.py", False, ("sources/lane_roots.tsv", "sources/lane_entries.jsonl.gz",
+                              "lane_root_review.tsv")),
     # farsh_review.tsv belongs in this list as much as the mushaf files do: it
     # carries the hand verdicts, and without it the step still succeeds and
     # quietly produces a different database -- Hafs-Warsh farsh goes from 521 to

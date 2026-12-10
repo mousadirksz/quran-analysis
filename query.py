@@ -5,6 +5,10 @@ Query quran.db from the command line with proper Arabic (RTL) display.
 Usage:
     python3 query.py "SELECT verse_ar FROM ayat WHERE surah=1"
     python3 query.py "SELECT * FROM corpus WHERE root_ar='رحم' LIMIT 10"
+
+lane.db, the text of Lane's Lexicon, is attached as `lane` when it is
+present, so its tables are lane.lane_entries and lane.lane_meta:
+    python3 query.py "SELECT headword, text FROM lane.lane_entries WHERE bareword='زبور'"
 """
 
 import sqlite3
@@ -20,6 +24,9 @@ def main():
     query = sys.argv[1]
     db_path = Path(__file__).parent / "quran.db"
     conn = sqlite3.connect(str(db_path))
+    lane_path = db_path.parent / "lane.db"
+    if lane_path.exists():
+        conn.execute("ATTACH DATABASE ? AS lane", (str(lane_path),))
     conn.row_factory = sqlite3.Row
     cur = conn.execute(query)
     rows = cur.fetchall()

@@ -10,6 +10,7 @@ __pycache__/
 *.db-shm
 *.db.bak
 quran.db.tmp
+lane.db.tmp
 
 # Notebook state
 .ipynb_checkpoints/
