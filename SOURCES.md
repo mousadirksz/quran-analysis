@@ -338,6 +338,10 @@ domain. This repository redistributes the source texts unmodified under
 `sources/`, except where a file is noted above as normalised, in which case the
 normalisation is described and the keys and content are unaltered.
 
+The website in `site/` ships one third-party file: the Amiri Quran typeface
+(its Arabic subset, as packaged by Fontsource 5.3.1), under the SIL Open Font
+License 1.1, whose text sits beside it in `site/static/fonts/OFL-Amiri.txt`.
+
 ## Derived, not sourced
 
 The following exist in the database because this project computed them, not

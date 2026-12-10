@@ -1,0 +1,56 @@
+# The website: built from quran.db and the Markdown documents by
+# site/build_site.py, checked link by link, and published on GitHub Pages.
+#
+# A pull request only builds and checks. A push to main also publishes, which
+# needs Pages switched on once: Settings → Pages → Source: GitHub Actions.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the Markdown renderer
+        run: pip install -r site/requirements.txt
+
+      # A project page lives under /<repository>/: only 404.html needs to know,
+      # every other page links relatively.
+      - name: Build and check every link
+        run: python3 site/build_site.py --check --base "/${GITHUB_REPOSITORY#*/}/"
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

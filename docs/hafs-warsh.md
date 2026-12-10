@@ -8,7 +8,7 @@ Deze pagina telt waar twee overleveringen uiteenlopen, en die telling is een ind
 
 **Er is geen origineel waarvan de ander afwijkt.** Beide riwaayaat zijn mutawaatir: langs zoveel onafhankelijke ketens overgeleverd dat afspraak of vergissing is uitgesloten. Elk van de twee *is* de Qoeraan, en niet een variant erop. Het Oethmaanse rasm is bovendien zonder punten en zonder klinkertekens geschreven en draagt daardoor meer dan een lezing tegelijk: de qiraa-aat verwijderen zich niet van dat schriftbeeld, het schriftbeeld is zo gekozen dat het ze draagt.
 
-**Dat Hafs links staat, is gereedschap en geen norm -- maar het is niet vrijblijvend.** In 7 van de 28 paren staat Hafs in de linkerkolom, omdat dat de overlevering is die de meeste lezers kennen en omdat het elk van de acht pakketten een vergelijking geeft. Vier paren zetten twee overleveringen van een en dezelfde qaari- naast elkaar; de overige stellen twee qiraa-aat tegenover elkaar. *Welke* plaatsen uiteenlopen is bijna symmetrisch: draai het paar om en vrijwel dezelfde plaatsen komen terug -- 14 van de 28 paren tellen er 2 of 7 meer of minder, op duizenden, dus hoogstens twee promille. Die rest komt niet uit de indeling maar uit de uitlijning, en de richting die netter uitvalt is niet altijd de onze: bij لِلَّذِينَ tegenover لِلذِينَ maakt de uitlijner met Hafs links drie rijen waarvan een farsh-kandidaat, en met Qaaloon links een enkele rij `article_lam`. De *indeling* van die plaatsen is helemaal niet symmetrisch. De usul-regels hebben een richting -- naql legt de klinker van een volgende hamza op de laatste letter, silat al-haa voegt er een lange klinker aan toe, idghaam kabier neemt de eindklinker juist weg -- en ze zijn geschreven met Hafs als de kant waarvandaan gekeken wordt. Zet Warsh links en de regels herkennen hun eigen kenmerk niet meer: dan valt dat kenmerk door naar farsh en telt dit paar geen 523 maar 1.611. Dat is nagemeten over alle 28 paren in beide richtingen, en het patroon is scherp. Waar Warsh links komt te staan verdrievoudigt zijn farsh ongeveer, en al-Soesie gaat van 25 naar 124 zodra hij links van al-Doorie staat in plaats van rechts, omdat zijn idghaam kabier dan geen controle meer heeft. Paren waar geen van beide kanten usul toepast die de ander niet kent, bewegen nauwelijks: al-Bazzie-Qoenboel 34 tegen 30, Hafs-Shu3ba 397 tegen 400. En er is geen volgorde die elke riwaaya op zijn beste kant zet -- al-Soesie wil rechts van al-Doorie staan en links van al-Bazzie. De farsh-kolom is dus vergelijkbaar zolang je hem afleest langs een vaste linkerkolom, en niet daarbuiten. Ook de versnummering is trouwens niet gedeeld -- het woord hieronder staat bij Hafs in 57:24 en bij Warsh in 57:23 -- en de tabel houdt daarom aan beide kanten een eigen ayah-nummer bij.
+**Dat Hafs links staat, is gereedschap en geen norm -- maar het is niet vrijblijvend.** In 7 van de 28 paren staat Hafs in de linkerkolom, omdat dat de overlevering is die de meeste lezers kennen en omdat het elk van de acht pakketten een vergelijking geeft. Vier paren zetten twee overleveringen van een en dezelfde qaari- naast elkaar; de overige stellen twee qiraa-aat tegenover elkaar. *Welke* plaatsen uiteenlopen is symmetrisch: draai een paar om en dezelfde plaatsen komen terug, rij voor rij, bij alle 28. Dat geldt sinds de uitlijning de notatie negeert. Zolang ze verdubbelde letters en de hamza binnen een woord meewoog, telden 14 paren er omgekeerd 2 of 7 meer of minder, en maakte de uitlijner bij لِلَّذِينَ tegenover لِلذِينَ met Hafs links drie rijen waarvan een farsh-kandidaat, waar Qaaloon links een enkele rij `article_lam` gaf. De *indeling* van die plaatsen is helemaal niet symmetrisch. De usul-regels hebben een richting -- naql legt de klinker van een volgende hamza op de laatste letter, silat al-haa voegt er een lange klinker aan toe, idghaam kabier neemt de eindklinker juist weg -- en ze zijn geschreven met Hafs als de kant waarvandaan gekeken wordt. Zet Warsh links en de regels herkennen hun eigen kenmerk niet meer: dan valt dat kenmerk door naar farsh en telt dit paar geen 523 maar 1.611. Dat is nagemeten over alle 28 paren in beide richtingen, en het patroon is scherp. Waar Warsh links komt te staan verdrievoudigt zijn farsh ongeveer, en al-Soesie gaat van 25 naar 124 zodra hij links van al-Doorie staat in plaats van rechts, omdat zijn idghaam kabier dan geen controle meer heeft. Paren waar geen van beide kanten usul toepast die de ander niet kent, bewegen nauwelijks: al-Bazzie-Qoenboel 34 tegen 30, Hafs-Shu3ba 397 tegen 400. En er is geen volgorde die elke riwaaya op zijn beste kant zet -- al-Soesie wil rechts van al-Doorie staan en links van al-Bazzie. De farsh-kolom is dus vergelijkbaar zolang je hem afleest langs een vaste linkerkolom, en niet daarbuiten. Ook de versnummering is trouwens niet gedeeld -- het woord hieronder staat bij Hafs in 57:24 en bij Warsh in 57:23 -- en de tabel houdt daarom aan beide kanten een eigen ayah-nummer bij.
 
 **Farsh betekent niet fout.** *Farsh al-hoeroef* is de klassieke term voor de plaatsen waar twee lezingen in het woord zelf verschillen, tegenover de *usul*, de regels die gelden overal waar hun voorwaarde zich voordoet. Het onderscheid gaat over de soort van het verschil en niet over de juistheid ervan. En een woord dat maar aan een kant staat -- هُوَ, Hafs 57:24 tegenover Warsh 57:23 -- ontbreekt niet aan de andere kant: daar loopt de zin anders.
 
@@ -19,56 +19,56 @@ Deze pagina telt waar twee overleveringen uiteenlopen, en die telling is een ind
 | Paar | | Plaatsen | farsh | usul | notatie | nagelezen |
 |---|---|--:|--:|--:|--:|:-:|
 | hafs – shouba | binnen een qiraa-a | 592 | 397 | 76 | 73 | nee |
-| hafs – qaloon | tussen twee qiraa-a | 4,287 | 645 | 725 | 2,826 | nee |
-| hafs – warsh | tussen twee qiraa-a | 8,282 | 523 | 4,901 | 2,655 | ja |
-| hafs – bazzi | tussen twee qiraa-a | 9,225 | 657 | 7,562 | 952 | nee |
-| hafs – qumbul | tussen twee qiraa-a | 9,183 | 664 | 7,498 | 968 | nee |
+| hafs – qaloon | tussen twee qiraa-a | 4,281 | 637 | 726 | 2,843 | nee |
+| hafs – warsh | tussen twee qiraa-a | 8,277 | 523 | 4,903 | 2,672 | ja |
+| hafs – bazzi | tussen twee qiraa-a | 9,226 | 657 | 7,562 | 952 | nee |
+| hafs – qumbul | tussen twee qiraa-a | 9,184 | 664 | 7,498 | 968 | nee |
 | hafs – doori | tussen twee qiraa-a | 2,342 | 637 | 1,221 | 407 | nee |
-| hafs – soosi | tussen twee qiraa-a | 5,828 | 708 | 3,634 | 1,391 | nee |
-| shouba – qaloon | tussen twee qiraa-a | 4,220 | 621 | 730 | 2,780 | nee |
-| shouba – warsh | tussen twee qiraa-a | 8,291 | 706 | 4,889 | 2,623 | nee |
+| hafs – soosi | tussen twee qiraa-a | 5,834 | 702 | 3,635 | 1,398 | nee |
+| shouba – qaloon | tussen twee qiraa-a | 4,214 | 614 | 731 | 2,796 | nee |
+| shouba – warsh | tussen twee qiraa-a | 8,285 | 699 | 4,890 | 2,639 | nee |
 | shouba – bazzi | tussen twee qiraa-a | 9,114 | 550 | 7,540 | 972 | nee |
 | shouba – qumbul | tussen twee qiraa-a | 9,080 | 569 | 7,474 | 986 | nee |
 | shouba – doori | tussen twee qiraa-a | 2,281 | 624 | 1,205 | 391 | nee |
-| shouba – soosi | tussen twee qiraa-a | 5,772 | 690 | 3,616 | 1,381 | nee |
-| qaloon – warsh | binnen een qiraa-a | 5,204 | 369 | 4,505 | 239 | nee |
+| shouba – soosi | tussen twee qiraa-a | 5,776 | 682 | 3,617 | 1,389 | nee |
+| qaloon – warsh | binnen een qiraa-a | 5,206 | 369 | 4,506 | 239 | nee |
 | qaloon – bazzi | tussen twee qiraa-a | 11,756 | 647 | 7,482 | 3,578 | nee |
 | qaloon – qumbul | tussen twee qiraa-a | 11,824 | 670 | 7,518 | 3,588 | nee |
 | qaloon – doori | tussen twee qiraa-a | 4,622 | 676 | 939 | 2,936 | nee |
-| qaloon – soosi | tussen twee qiraa-a | 7,971 | 775 | 3,317 | 3,791 | nee |
+| qaloon – soosi | tussen twee qiraa-a | 7,977 | 743 | 3,321 | 3,821 | nee |
 | warsh – bazzi | tussen twee qiraa-a | 14,073 | 1,575 | 8,565 | 3,671 | nee |
 | warsh – qumbul | tussen twee qiraa-a | 13,993 | 1,588 | 8,526 | 3,619 | nee |
 | warsh – doori | tussen twee qiraa-a | 9,091 | 1,654 | 4,169 | 2,997 | nee |
-| warsh – soosi | tussen twee qiraa-a | 10,688 | 1,835 | 4,654 | 3,896 | nee |
+| warsh – soosi | tussen twee qiraa-a | 10,695 | 1,756 | 4,708 | 3,929 | nee |
 | bazzi – qumbul | binnen een qiraa-a | 184 | 34 | 73 | 73 | nee |
 | bazzi – doori | tussen twee qiraa-a | 9,736 | 564 | 8,088 | 1,061 | nee |
-| bazzi – soosi | tussen twee qiraa-a | 12,897 | 883 | 10,065 | 1,890 | nee |
+| bazzi – soosi | tussen twee qiraa-a | 12,899 | 874 | 10,068 | 1,898 | nee |
 | qumbul – doori | tussen twee qiraa-a | 9,808 | 577 | 8,138 | 1,070 | nee |
-| qumbul – soosi | tussen twee qiraa-a | 12,971 | 898 | 10,114 | 1,900 | nee |
-| doori – soosi | binnen een qiraa-a | 3,658 | 25 | 2,503 | 1,090 | nee |
+| qumbul – soosi | tussen twee qiraa-a | 12,973 | 889 | 10,117 | 1,908 | nee |
+| doori – soosi | binnen een qiraa-a | 3,662 | 25 | 2,503 | 1,090 | nee |
 
-**Twee kolommen, twee vragen.** Het *aantal plaatsen* telt elk verschil mee, ook usul en schrijfwijze, en het hangt vrijwel niet van de richting af -- op twee promille na, zie hierboven. Dat maakt het de maat die over alle 28 paren vergelijkt. De *farsh*-kolom zegt iets scherpers -- waar de lezingen in het woord zelf uiteenlopen -- maar hangt van de richting af, en is dus vergelijkbaar binnen een blok met dezelfde riwaaya links.
+**Twee kolommen, twee vragen.** Het *aantal plaatsen* telt elk verschil mee, ook usul en schrijfwijze, en het hangt niet van de richting af, zie hierboven. Dat maakt het de maat die over alle 28 paren vergelijkt. De *farsh*-kolom zegt iets scherpers -- waar de lezingen in het woord zelf uiteenlopen -- maar hangt van de richting af, en is dus vergelijkbaar binnen een blok met dezelfde riwaaya links.
 
-Langs de zeven paren met Hafs links zegt de farsh-kolom wat je verwacht: binnen een qiraa-a 397, tussen twee qiraa-aat 523-708. En dat het aantal plaatsen iets anders meet dan afstand tussen lezingen, laat Qaaloon-Warsh zien: 5,204 plaatsen terwijl het binnen een qiraa-a valt, omdat Warsh naql en hamza-ibdaal toepast waar Qaaloon dat niet doet.
+Langs de zeven paren met Hafs links zegt de farsh-kolom wat je verwacht: binnen een qiraa-a 397, tussen twee qiraa-aat 523-702. En dat het aantal plaatsen iets anders meet dan afstand tussen lezingen, laat Qaaloon-Warsh zien: 5,206 plaatsen terwijl het binnen een qiraa-a valt, omdat Warsh naql en hamza-ibdaal toepast waar Qaaloon dat niet doet.
 
 Alle 28 paren zijn met dezelfde regels geclassificeerd. Wat per pakket verschilt is de schrijfwijze, en dat zit nu in de transliteratie. Er zijn twee conventies voor de wasl-alif, niet drie: Hafs en Shu3ba (Koefa) en al-Bazzie en Qoenboel (Mekka) schrijven de letter alef wasla, de vier Maghribie-uitgaven een kale alif met een teken erboven. Binnen die tweede groep markeren Qaaloon en Warsh er praktisch alle; al-Doorie en al-Soesie laten er ruim tweeduizend ongemarkeerd, en die worden uit de stand afgeleid -- dat is wat de vlag `plain_wasl` doet, en `test_translit.py` legt per pakket vast hoeveel woorden hij raakt. De kenmerken die maar bij een deel van de riwaayaat horen -- de idghaam kabier van al-Soesie, de imaala van Aboe 3Amr en van Warsh, het wegvallen van de klinker in *hoewa* en *hiya* -- hebben elk hun eigen klasse.
 
-De kolom *nagelezen* is iets anders dan de classificatie. Bij Hafs-Warsh is de farsh-lijst daarna nog woord voor woord gelezen. Dat streepte 116 rijen weg die de regels ten onrechte als farsh hadden staan en liet 10 onbeslist, tegenover 523 die bleven staan -- 18% van wat de regels aandroegen was geen farsh. De oordelen staan per woordpaar met hun reden in `farsh_review.tsv`. Voor de 27 andere paren is dat niet gedaan, en hun farsh-getal is dus een bovengrens; reken op een marge van die orde.
+De kolom *nagelezen* is iets anders dan de classificatie. Bij Hafs-Warsh is de farsh-lijst daarna nog woord voor woord gelezen. Dat streepte 108 rijen weg die de regels ten onrechte als farsh hadden staan en liet 10 onbeslist, tegenover 523 die bleven staan -- 17% van wat de regels aandroegen was geen farsh. De oordelen staan per woordpaar met hun reden in `farsh_review.tsv`. Voor de 27 andere paren is dat niet gedaan, en hun farsh-getal is dus een bovengrens; reken op een marge van die orde.
 
 ## Hafs – Warsh in detail
 
 | klasse | soort | plaatsen | wat het is |
 |---|---|--:|---|
-| `hamza_treatment` | usul | 2404 | hamza: ibdaal, tashiel, naql |
-| `article_lam` | notatie | 1658 | de laam van al- met of zonder shadda |
+| `hamza_treatment` | usul | 2406 | hamza: ibdaal, tashiel, naql |
+| `article_lam` | notatie | 1674 | de laam van al- met of zonder shadda |
 | `naql` | usul | 1079 | de klinker van een volgende hamza op de laatste letter |
 | `sila_mim` | usul | 820 | silat al-miem: hoem verbonden als hoemoe |
-| `gemination_notation` | notatie | 721 | idghaam met of zonder shadda gemarkeerd |
+| `gemination_notation` | notatie | 722 | idghaam met of zonder shadda gemarkeerd |
 | `farsh_candidate` | farsh | 522 | verschil in de lezing zelf |
 | `imaala` | usul | 306 | imaala of taqliel: de aa wordt naar de ee getrokken |
 | `yaa_idafa` | usul | 167 | yaa al-idaafa geopend |
 | `unwritten_vowel` | notatie | 122 | klinker op de eerste letter ongeschreven |
-| `reviewed:hand` | uitgesloten | 116 | met de hand beoordeeld als notatie |
+| `reviewed:hand` | uitgesloten | 108 | met de hand beoordeeld als notatie |
 | `wasl_notation` | notatie | 56 | hamzat al-wasl anders geschreven |
 | `reviewed:hamza_vowel_notation` | uitgesloten | 48 | hamza met taqliel-teken |
 | `junction_vowel` | usul | 45 | hulpklinker bij wasl |
@@ -77,13 +77,13 @@ De kolom *nagelezen* is iets anders dan de classificatie. Bij Hafs-Warsh is de f
 | `sila_ha` | usul | 38 | silat al-haa |
 | `maqsura_notation` | notatie | 28 | alif maqsoera als ى of als ي |
 | `muqattaat` | notatie | 23 | de losse letters, gespeld tegenover niet gespeld |
-| `reviewed:alignment_or_word_split` | uitgesloten | 22 | woordgrens of uitlijning |
 | `reviewed:onzeker` | onzeker | 10 | met de hand bekeken, niet beslist |
+| `reviewed:alignment_or_word_split` | uitgesloten | 6 | woordgrens of uitlijning |
 | `reviewed:muqattaat` | uitgesloten | 4 | losse letters |
 | `reviewed:hamza_seat_notation` | uitgesloten | 3 | hamza op een andere zetel |
 | `naql_alif` | notatie | 2 | zwijgende alif na naql |
 | `word_delete` | farsh | 1 | woord staat niet in de tweede riwaya |
-| **totaal** | | **8282** | |
+| **totaal** | | **8277** | |
 
 Verschillen in klinkerlengte en korte klinkers zijn met opzet niet weggevouwen: `maalik` / `malik` in 1:4 is precies zo'n verschil en dat is farsh.
 
@@ -610,7 +610,7 @@ Verschillen in klinkerlengte en korte klinkers zijn met opzet niet weggevouwen: 
 | 89:18 الفجر | تَحَٰٓضُّونَ | تَحُضُّونَ |
 | 90:5 البلد | أَيَحۡسَبُ | اَيَحْسِبُ |
 | 90:7 البلد | أَيَحۡسَبُ | اَيَحْسِبُ |
-| 91:14 الشمس | وَلَا | فَلَا |
+| 91:15 الشمس | وَلَا | فَلَا |
 | 104:3 الهمزة | يَحۡسَبُ | يَحْسِبُ |
 | 111:4 المسد | حَمَّالَةَ | حَمَّالَةُ |
 | 112:4 الإخلاص | كُفُوًا | كُفُؤاً |

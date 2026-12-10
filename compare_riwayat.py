@@ -48,8 +48,8 @@ al-Soosi and nowhere else.
 
 **One pair has also been read.** Rules classify; only Hafs-Warsh has had its
 farsh list gone through word by word afterwards, and the verdicts of that
-reading are in `farsh_review.tsv`. It struck 116 rows the rules had wrongly
-called farsh, 18 per cent of what they proposed. The other 27 pairs carry the
+reading are in `farsh_review.tsv`. It struck 108 rows the rules had wrongly
+called farsh, 17 per cent of what they proposed. The other 27 pairs carry the
 rule verdict alone, so their farsh figure is an upper bound and `reviewed`
 is 0.
 
@@ -305,6 +305,45 @@ def cons(w, code="hafs"):
     return "".join(c for c in tr(w, code) if c not in VOWELS)
 
 
+DOUBLED = re.compile(r"(.)\1+")
+
+
+def skel(w, code="hafs"):
+    """The consonants of a word as the alignment compares them.
+
+    cons() keeps two kinds of notation, and both made the alignment compare
+    the wrong words.
+
+    A doubled letter. Whether the shadda of an assimilation is written differs
+    from package to package: the laam of the article, which Qaaloon and Warsh
+    leave single, the nuun before a yaa, idh and qad before the next word.
+    Qaaloon's lilladhiina then has the two laams of Hafs' alladhiina, and where
+    the two words stand close -- qaala lladhiina kafaruu lilladhiina aamanuu,
+    19:73, and seven verses more -- Hafs' alladhiina was matched with Qaaloon's
+    lilladhiina and called farsh. A word whose skeletons disagreed also fell out
+    of the control alignment against al-Doori, so al-Soosi's idghaam on it could
+    not be told from farsh: idh taquulu, 3:124.
+
+    A hamza inside the word, which ibdaal and naql take away: nu'minu against
+    nuuminu, al-'aayaatu against laayaatu.
+
+    Here a doubled letter counts once and a hamza inside the word not at all. A
+    hamza that starts the word stays: without it an, in and aw shrink to one
+    letter, and trying that put twelve new mistakes in. What the two words are
+    is still told from their whole transliteration; this only decides which
+    word is compared with which.
+
+    A second alignment found all of this: the longest common subsequence, which
+    pairs as many equal words as can be paired. difflib reaches that number in
+    all 3,876 alignments either way, but with cons() the subsequence found a
+    different pairing just as long in 120 of them, and which one difflib took
+    decided farsh. With this it does in 9, and the two disagree on a single
+    verse, 27:20, where difflib is right.
+    """
+    s = cons(w, code)
+    return DOUBLED.sub(r"\1", s[:1] + s[1:].replace("'", ""))
+
+
 def load(path, sura_col, ayah_col):
     out = collections.defaultdict(list)
     with open(path, encoding="utf-8-sig") as fh:
@@ -353,14 +392,14 @@ def sites(a="hafs", b="warsh"):
     found = []
     for sura in range(1, 115):
         aw, bw = flat(a_rows[sura], a), flat(b_rows[sura], b)
-        ak, bk = [cons(w, a) for _, w in aw], [cons(w, b) for _, w in bw]
+        ak, bk = [skel(w, a) for _, w in aw], [skel(w, b) for _, w in bw]
         ctrl = {}
         if control:
             if c_rows is None:
                 ctrl = {i: tr(w, a) for i, (_, w) in enumerate(aw)}
             else:
                 cw = flat(c_rows[sura], control)
-                ck = [cons(w, control) for _, w in cw]
+                ck = [skel(w, control) for _, w in cw]
                 for t, p1, p2, q1, q2 in difflib.SequenceMatcher(
                         None, ak, ck, autojunk=False).get_opcodes():
                     if t == "equal":
@@ -382,7 +421,11 @@ def sites(a="hafs", b="warsh"):
                 aa = bw[min(j1, len(bw) - 1)][0]
                 # difflib merges neighbouring changed words into one block;
                 # split it back when both sides hold the same number of words,
-                # so each difference is judged on its own.
+                # so each difference is judged on its own. Each word keeps its
+                # own verse as well: a block can run on past the end of a verse,
+                # and the rows split from it used to carry the verse of its
+                # first word -- 44 rows over the 28 pairs, among them
+                # wa-laa / fa-laa, which stood under 91:14 instead of 91:15.
                 #
                 # The control belongs here too. It used to be attached only in
                 # the `equal` branch above -- to words whose consonant skeletons
@@ -393,7 +436,8 @@ def sites(a="hafs", b="warsh"):
                 # doori-soosi reported.
                 if tag == "replace" and len(ha) == len(wa) > 1:
                     for k, (h, w) in enumerate(zip(ha, wa)):
-                        found.append(dict(sura=sura, ah=ah, aw=aa, tag=tag,
+                        found.append(dict(sura=sura, ah=aw[i1 + k][0],
+                                          aw=bw[j1 + k][0], tag=tag,
                                           a=h, b=w, ctrl=ctrl.get(i1 + k)))
                 else:
                     found.append(dict(sura=sura, ah=ah, aw=aa, tag=tag,
@@ -822,15 +866,15 @@ def markdown(conn, rows):
                "een vergelijking geeft. Vier paren zetten twee "
                "overleveringen van een en dezelfde qaari- naast elkaar; de "
                "overige stellen twee qiraa-aat tegenover elkaar. *Welke* "
-               "plaatsen uiteenlopen is bijna symmetrisch: draai het paar om "
-               "en vrijwel dezelfde plaatsen komen terug -- 14 van de 28 "
-               "paren tellen er 2 of 7 meer of minder, op duizenden, dus "
-               "hoogstens twee promille. Die rest komt niet uit de indeling "
-               "maar uit de uitlijning, en de richting die netter uitvalt is "
-               "niet altijd de onze: bij لِلَّذِينَ tegenover لِلذِينَ maakt "
-               "de uitlijner met Hafs links drie rijen waarvan een "
-               "farsh-kandidaat, en met Qaaloon links een enkele rij "
-               "`article_lam`. De *indeling* van die plaatsen is helemaal "
+               "plaatsen uiteenlopen is symmetrisch: draai een paar om en "
+               "dezelfde plaatsen komen terug, rij voor rij, bij alle 28. "
+               "Dat geldt sinds de uitlijning de notatie negeert. Zolang ze "
+               "verdubbelde letters en de hamza binnen een woord meewoog, "
+               "telden 14 paren er omgekeerd 2 of 7 meer of minder, en maakte "
+               "de uitlijner bij لِلَّذِينَ tegenover لِلذِينَ met Hafs links drie "
+               "rijen waarvan een farsh-kandidaat, waar Qaaloon links een "
+               "enkele rij `article_lam` gaf. De *indeling* van die "
+               "plaatsen is helemaal "
                "niet symmetrisch. De "
                "usul-regels hebben een richting -- naql legt de klinker van "
                "een volgende hamza op de laatste letter, silat al-haa voegt "
@@ -895,8 +939,7 @@ def markdown(conn, rows):
                    if a == "hafs" and k == "tussen"]
     out.append("**Twee kolommen, twee vragen.** Het *aantal plaatsen* telt "
                "elk verschil mee, ook usul en schrijfwijze, en het hangt "
-               "vrijwel niet van de richting af -- op twee promille na, zie "
-               "hierboven. Dat maakt het de maat "
+               "niet van de richting af, zie hierboven. Dat maakt het de maat "
                "die over alle %d paren vergelijkt. De *farsh*-kolom zegt iets "
                "scherpers -- waar de lezingen in het woord zelf uiteenlopen "
                "-- maar hangt van de richting af, en is dus vergelijkbaar "

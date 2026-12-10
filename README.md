@@ -37,6 +37,8 @@ and `unrar-0.4-py3-none-any.whl`, a third-party wheel nothing in the repo
 references. Neither is needed to build or query the database. The film in
 `video/` is drawn with node, playwright and ffmpeg; the part of
 `sarf_video.py` that reads the database is standard library like the rest.
+The website in `site/` needs one package more, a Markdown renderer, and only
+for the site (see *The website* below).
 
 ## Quick start
 
@@ -302,6 +304,27 @@ column of every row in sorted order. It had to be fixed first —
 (`quranic-corpus-morphology-0.4.txt`); both files are committed, so this is only
 needed if you change the conversion. `app.py` is an optional Streamlit dashboard
 and needs `streamlit` and `pandas`.
+
+### The website
+
+`site/build_site.py` turns the repository into a static website, in Dutch
+like the books: every document in it — the books, the findings, this README —
+and a page for every sura, verse and root. A verse page holds every layer the
+database has for that verse: the words with their glosses, the morphology and
+the treebank relations, the wujuh citations, the riwaya differences against
+Hafs and al-Nahhas' i'rab. It reads `quran.db` read-only and writes about
+8,000 pages to `_site/`, which is not committed. Search runs in the browser,
+on an index the build writes alongside.
+
+```sh
+pip install -r site/requirements.txt   # markdown-it-py, for the site only
+python3 site/build_site.py --serve     # build, then serve on localhost:8000
+python3 site/build_site.py --check     # build, then check every link and anchor
+```
+
+A build takes about ten seconds, the check another fifteen. The workflow
+`.github/workflows/site.yml` builds and checks the site on every pull
+request and publishes it on GitHub Pages from `main`.
 
 ## Concepts, for readers without Arabic
 
@@ -590,7 +613,7 @@ compared:
 | `kfgqpc_version`, `source_date` | the version of the complex's data package; all eight are loaded, but only two of the releases carry a date |
 | `in_database` | 1 for all eight; their text is in `sources/riwaya_*.csv` |
 
-`riwaya_diff` — 216,973 rows over **all 28 pairs** of the eight riwayat, one
+`riwaya_diff` — 216,985 rows over **all 28 pairs** of the eight riwayat, one
 per place where two texts diverge. Because the mushaf traditions write the same
 sound with different signs, the comparison is not a text diff: each word is
 transliterated first (`riwaya_translit.py`) and the transliterations are
@@ -637,8 +660,8 @@ nowhere else, which is what the counts say: 233, 232, 228, and zero for the
 other five.
 
 Only Hafs–Warsh has had its farsh list read word by word afterwards. That pass
-struck 116 rows the rules had wrongly called farsh and left 10 undecided against
-523 that stood — 18% of what the rules proposed was not farsh — with a reason
+struck 108 rows the rules had wrongly called farsh and left 10 undecided against
+523 that stood — 17% of what the rules proposed was not farsh — with a reason
 per word pair in `farsh_review.tsv`. The 27 other pairs carry the rule verdict
 alone, so their farsh figure is an upper bound and `reviewed` is 0.
 
@@ -650,11 +673,11 @@ before — is the whole shape:
 
 | left | right | farsh | of which two features stacked |
 |---|---|--:|--:|
-| al-Bazzi | al-Soosi | 883 | 222 |
-| Qunbul | al-Soosi | 898 | 221 |
+| al-Bazzi | al-Soosi | 874 | 222 |
+| Qunbul | al-Soosi | 889 | 221 |
 | al-Bazzi | al-Doori | 564 | 86 |
 | Qunbul | al-Doori | 577 | 85 |
-| Warsh | al-Soosi | 1,835 | 29 |
+| Warsh | al-Soosi | 1,756 | 29 |
 | Warsh | al-Doori | 1,654 | 7 |
 
 The shape does not occur at all in the original ten pairs, so none of the
@@ -663,53 +686,52 @@ two rows is a modelling question, and it is in `OPENSTAAND.md`.
 
 | Pair | | Places | farsh | usul | notation | read |
 |---|---|--:|--:|--:|--:|:-:|
-| al-Doori – al-Soosi | **within one qiraa** | 3,658 | **25** | 2,503 | 1,090 | — |
+| al-Doori – al-Soosi | **within one qiraa** | 3,662 | **25** | 2,503 | 1,090 | — |
 | al-Bazzi – Qunbul | **within one qiraa** | 184 | **34** | 73 | 73 | — |
-| Qaaloon – Warsh | **within one qiraa** | 5,204 | **369** | 4,505 | 239 | — |
+| Qaaloon – Warsh | **within one qiraa** | 5,206 | **369** | 4,506 | 239 | — |
 | Hafs – Shu'ba | **within one qiraa** | 592 | **397** | 76 | 73 | — |
-| Hafs – Warsh | between two qiraa'at | 8,282 | **523** | 4,901 | 2,655 | yes |
+| Hafs – Warsh | between two qiraa'at | 8,277 | **523** | 4,903 | 2,672 | yes |
 | Shu'ba – al-Bazzi | between two qiraa'at | 9,114 | **550** | 7,540 | 972 | — |
 | al-Bazzi – al-Doori | between two qiraa'at | 9,736 | **564** | 8,088 | 1,061 | — |
 | Shu'ba – Qunbul | between two qiraa'at | 9,080 | **569** | 7,474 | 986 | — |
 | Qunbul – al-Doori | between two qiraa'at | 9,808 | **577** | 8,138 | 1,070 | — |
-| Shu'ba – Qaaloon | between two qiraa'at | 4,220 | **621** | 730 | 2,780 | — |
+| Shu'ba – Qaaloon | between two qiraa'at | 4,214 | **614** | 731 | 2,796 | — |
 | Shu'ba – al-Doori | between two qiraa'at | 2,281 | **624** | 1,205 | 391 | — |
 | Hafs – al-Doori | between two qiraa'at | 2,342 | **637** | 1,221 | 407 | — |
-| Hafs – Qaaloon | between two qiraa'at | 4,287 | **645** | 725 | 2,826 | — |
+| Hafs – Qaaloon | between two qiraa'at | 4,281 | **637** | 726 | 2,843 | — |
 | Qaaloon – al-Bazzi | between two qiraa'at | 11,756 | **647** | 7,482 | 3,578 | — |
-| Hafs – al-Bazzi | between two qiraa'at | 9,225 | **657** | 7,562 | 952 | — |
-| Hafs – Qunbul | between two qiraa'at | 9,183 | **664** | 7,498 | 968 | — |
+| Hafs – al-Bazzi | between two qiraa'at | 9,226 | **657** | 7,562 | 952 | — |
+| Hafs – Qunbul | between two qiraa'at | 9,184 | **664** | 7,498 | 968 | — |
 | Qaaloon – Qunbul | between two qiraa'at | 11,824 | **670** | 7,518 | 3,588 | — |
 | Qaaloon – al-Doori | between two qiraa'at | 4,622 | **676** | 939 | 2,936 | — |
-| Shu'ba – al-Soosi | between two qiraa'at | 5,772 | **690** | 3,616 | 1,381 | — |
-| Shu'ba – Warsh | between two qiraa'at | 8,291 | **706** | 4,889 | 2,623 | — |
-| Hafs – al-Soosi | between two qiraa'at | 5,828 | **708** | 3,634 | 1,391 | — |
-| Qaaloon – al-Soosi | between two qiraa'at | 7,971 | **775** | 3,317 | 3,791 | — |
-| al-Bazzi – al-Soosi | between two qiraa'at | 12,897 | **883** | 10,065 | 1,890 | — |
-| Qunbul – al-Soosi | between two qiraa'at | 12,971 | **898** | 10,114 | 1,900 | — |
+| Shu'ba – al-Soosi | between two qiraa'at | 5,776 | **682** | 3,617 | 1,389 | — |
+| Shu'ba – Warsh | between two qiraa'at | 8,285 | **699** | 4,890 | 2,639 | — |
+| Hafs – al-Soosi | between two qiraa'at | 5,834 | **702** | 3,635 | 1,398 | — |
+| Qaaloon – al-Soosi | between two qiraa'at | 7,977 | **743** | 3,321 | 3,821 | — |
+| al-Bazzi – al-Soosi | between two qiraa'at | 12,899 | **874** | 10,068 | 1,898 | — |
+| Qunbul – al-Soosi | between two qiraa'at | 12,973 | **889** | 10,117 | 1,908 | — |
 | Warsh – al-Bazzi | between two qiraa'at | 14,073 | **1,575** | 8,565 | 3,671 | — |
 | Warsh – Qunbul | between two qiraa'at | 13,993 | **1,588** | 8,526 | 3,619 | — |
 | Warsh – al-Doori | between two qiraa'at | 9,091 | **1,654** | 4,169 | 2,997 | — |
-| Warsh – al-Soosi | between two qiraa'at | 10,688 | **1,835** | 4,654 | 3,896 | — |
+| Warsh – al-Soosi | between two qiraa'at | 10,695 | **1,756** | 4,708 | 3,929 | — |
 
 The three kind columns do not add up to Places, and are not meant to: the
 remainder is `uitgesloten` and `onzeker` — a moved word boundary, an alignment
 artefact, the disconnected letters, and for Hafs–Warsh the rows a reading
-struck. It runs from 4 rows (al-Bazzi–Qunbul) to 303 (Warsh–al-Soosi).
+struck. It runs from 4 rows (al-Bazzi–Qunbul) to 302 (Warsh–al-Soosi).
 
 **Two columns, two questions.** *Places* counts every difference, spelling and
-usul included, and barely depends on which side is on the left: turn the pair
-around and almost the same places come back. Almost — 14 of the 28 pairs count
-2 or 7 places more or fewer, out of thousands, so at most two per thousand. That
-remainder is not the classification but the alignment, and the direction that
-comes out cleaner is not always ours: at لِلَّذِينَ against لِلذِينَ the aligner
-makes three rows with Hafs on the left, one of them a farsh candidate, and a
-single `article_lam` row with Qaaloon on the left. Two per thousand is close
-enough to compare pairs by, and it is the measure that compares across all 28
-rows. But it does not measure how far apart two readings are: al-Bazzi
-and Qunbul apply silat al-mim throughout, which alone is 6,150 and 6,142 rows,
-and Qaaloon–Warsh reaches 5,204 places while sitting *within* one qiraa because
-Warsh applies naql and softens the hamza where Qaaloon does not.
+usul included, and does not depend on which side is on the left: turn any of
+the 28 pairs around and the same places come back, row for row. That holds
+since the alignment ignores notation. While it still compared doubled letters
+and the hamza inside a word, 14 of the pairs counted 2 or 7 places more or
+fewer the other way round, and at لِلَّذِينَ against لِلذِينَ the aligner made three
+rows with Hafs on the left, one of them a farsh candidate, where Qaaloon on the
+left gave a single `article_lam` row. So it is the measure that compares
+across all 28 rows. But it does not measure how far apart two readings are:
+al-Bazzi and Qunbul apply silat al-mim throughout, which alone is 6,150 and
+6,142 rows, and Qaaloon–Warsh reaches 5,206 places while sitting *within* one
+qiraa because Warsh applies naql and softens the hamza where Qaaloon does not.
 
 *farsh* asks the sharper question — where do the readings differ in the word
 itself — but it does depend on direction, so it compares down a block with the
@@ -735,36 +757,36 @@ The last two are the control: where neither side applies usul the other lacks,
 the direction hardly matters. And no ordering puts every riwaya on its better
 side — al-Soosi wants to be to the right of al-Doori and to the left of
 al-Bazzi — so the four rows with Warsh on the left carry farsh figures of
-1,575 to 1,835 that say more about the rules' viewpoint than about Warsh.
+1,575 to 1,756 that say more about the rules' viewpoint than about Warsh.
 
 Farsh is the comparable measure, and it says what the transmission history
 predicts. Two transmissions of one qari's reading differ in 34 words
 (al-Bazzi–Qunbul) or 25 (al-Doori–al-Soosi); two readings differ in 523 to
-708. The two within-qiraa pairs that do not fit — Hafs–Shu'ba at 397 and
+702. The two within-qiraa pairs that do not fit — Hafs–Shu'ba at 397 and
 Qaaloon–Warsh at 369 — are, by an order of magnitude, the two where the pupils
 of one reader part company most; the manuals bear that out for both, listing
 Hafs against Shu'ba and Qaaloon against Warsh word by word where they say
 nothing of the kind for the other two pairs. That is a claim about which pairs
 stand out here, not a count taken from any manual.
 
-For Hafs–Warsh, the one pair also read afterwards, the 8,282 places fall out
+For Hafs–Warsh, the one pair also read afterwards, the 8,277 places fall out
 like this:
 
 | `kind` | Rows | What it is |
 |---|--:|---|
-| `usul` | 4,901 | a rule of recitation that applies wherever its condition occurs: the sila of the mim, naql, the treatment of the hamza, imaala, the ya of idafa. Real differences, but not word-specific |
-| `notatie` | 2,655 | the same recitation written with different signs: dagger alif against alif, the shadda on the article's lam, the mark for the wasl alif |
+| `usul` | 4,903 | a rule of recitation that applies wherever its condition occurs: the sila of the mim, naql, the treatment of the hamza, imaala, the ya of idafa. Real differences, but not word-specific |
+| `notatie` | 2,672 | the same recitation written with different signs: dagger alif against alif, the shadda on the article's lam, the mark for the wasl alif |
 | `farsh` | 523 | *farsh al-huruf*: what no rule explains — the word-by-word differences |
-| `uitgesloten` | 193 | set aside: a moved word boundary, an alignment artefact, the disconnected letters, and the 116 rows a reading of every pair found to be notation |
+| `uitgesloten` | 169 | set aside: a moved word boundary, an alignment artefact, the disconnected letters, and the 108 rows a reading of every pair found to be notation |
 | `onzeker` | 10 | read and not settled: allaatie / allatie, where Warsh omits the dagger alif |
 
 Differences of vowel length and of short vowels are deliberately never folded
 away, which is why `maalik` / `malik` at 1:4 is `farsh` and not notation.
 Every distinct word pair the rules left in that list has been read one by one,
 and the verdicts live in `farsh_review.tsv` — one line per pair, with a reason.
-116 rows (18% of the 649 the rules produced) were notation or usul after all and
+108 rows (17% of the 641 the rules produced) were notation or usul after all and
 are now `uitgesloten`; 10 more are `onzeker`, all of them the same word. The
-largest group among the 95 is the hamz of `an-nabii'` and `an-nubuu'a`, which
+largest group among them is the hamz of `an-nabii'` and `an-nubuu'a`, which
 Naafi' applies at every place that word occurs and which is
 therefore a rule and not a word-by-word choice.
 
@@ -1069,6 +1091,7 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `analyses.py` | reproduces every finding in `BEVINDINGEN.md` (`--all`, or one by name); `mushaf` counts what the eight source packages encode, which is where the transliteration's rules come from |
 | `sarf_examples.py` | generates the paradigm tables in `docs/sarf-nl.md` from the corpus: by root type (default), and `abwab`, `forms`, `quad`, `bab-paradigms`, `form-paradigms` |
 | `sarf_video.py` | the film of the sarf book: writes `video/sarf_data.js` (every count and Quranic example the film shows) from the database, then renders `video/sarf.mp4` with `video/render.cjs`; `--data` for the data alone, `--stills` for single frames |
+| `site/build_site.py` | the website: every document, and a page for every sura, verse and root, as static HTML in `_site/`; needs `site/requirements.txt`; not a build step |
 | `nahw_examples.py` | generates the tables in `docs/nahw-nl.md` from `syntax`, `corpus` and `riwaya_diff`: `relations`, `nawasikh`, `cases`, `muqaddar`, `faail`, `rel <label>`, `irab-diff`, `irab-book`, `irab-mabni` |
 
 `docs/hafs-warsh.md` is the reviewable form of the riwaya comparison: the

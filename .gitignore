@@ -28,3 +28,7 @@ Thumbs.db
 # video/sarf.html and video/sarf_data.js, which are committed
 video/*.mp4
 video/stills/
+
+# The website is built, not committed: site/build_site.py writes it again
+# from quran.db and the documents
+_site/

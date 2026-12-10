@@ -1,0 +1,3 @@
+# Only for site/build_site.py; the database pipeline needs nothing beyond Python 3.
+markdown-it-py>=3,<5
+mdit-py-plugins>=0.4,<1
