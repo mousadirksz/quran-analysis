@@ -421,7 +421,11 @@ def sites(a="hafs", b="warsh"):
                 aa = bw[min(j1, len(bw) - 1)][0]
                 # difflib merges neighbouring changed words into one block;
                 # split it back when both sides hold the same number of words,
-                # so each difference is judged on its own.
+                # so each difference is judged on its own. Each word keeps its
+                # own verse as well: a block can run on past the end of a verse,
+                # and the rows split from it used to carry the verse of its
+                # first word -- 44 rows over the 28 pairs, among them
+                # wa-laa / fa-laa, which stood under 91:14 instead of 91:15.
                 #
                 # The control belongs here too. It used to be attached only in
                 # the `equal` branch above -- to words whose consonant skeletons
@@ -432,7 +436,8 @@ def sites(a="hafs", b="warsh"):
                 # doori-soosi reported.
                 if tag == "replace" and len(ha) == len(wa) > 1:
                     for k, (h, w) in enumerate(zip(ha, wa)):
-                        found.append(dict(sura=sura, ah=ah, aw=aa, tag=tag,
+                        found.append(dict(sura=sura, ah=aw[i1 + k][0],
+                                          aw=bw[j1 + k][0], tag=tag,
                                           a=h, b=w, ctrl=ctrl.get(i1 + k)))
                 else:
                     found.append(dict(sura=sura, ah=ah, aw=aa, tag=tag,
