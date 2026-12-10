@@ -585,19 +585,19 @@ die twee scheidt is per teken uitzoeken wat het in elk pakket doet.
 
 ### Wat er dan overblijft
 
-8.282 plaatsen waar de teksten uiteenlopen, gesorteerd naar wat het verschil ís:
+8.277 plaatsen waar de teksten uiteenlopen, gesorteerd naar wat het verschil ís:
 
 | soort | plaatsen | |
 |---|--:|---|
-| usul | 4.901 | een regel die geldt waar zijn voorwaarde zich voordoet: silat al-miem, naql, de behandeling van de hamza, imaala, de geopende yaa al-idaafa |
-| notatie | 2.655 | dezelfde recitatie, andere tekens |
+| usul | 4.903 | een regel die geldt waar zijn voorwaarde zich voordoet: silat al-miem, naql, de behandeling van de hamza, imaala, de geopende yaa al-idaafa |
+| notatie | 2.672 | dezelfde recitatie, andere tekens |
 | **farsh** | **523** | wat geen regel verklaart: het verschil per woord |
-| uitgesloten | 193 | verschoven woordgrens, uitlijningsartefact, de losse letters, en wat het nalezen alsnog wegstreepte |
+| uitgesloten | 169 | verschoven woordgrens, uitlijningsartefact, de losse letters, en wat het nalezen alsnog wegstreepte |
 | onzeker | 10 | gelezen en niet beslist |
 
 De 523 farsh-plaatsen zijn 442 woordparen in 451 ayaat, verspreid over 84
-soerahs. Al-Baqara heeft er de meeste (38), dan Aal 3Imraan (28) en al-Kahf
-(24).
+soerahs. Al-Baqara heeft er de meeste (40), dan Aal 3Imraan (28) en al-Kahf
+(26).
 
 Dat het overgrote deel *usul* is, is zelf het resultaat. Waar mensen "Hafs en
 Warsh verschillen" zeggen, gaat het meestal over een handvol woorden; wat de
@@ -628,13 +628,14 @@ Dat was een indruk van één keer doorlezen. Inmiddels is elk woordpaar dat de
 regels overhielden stuk voor stuk beoordeeld en staan de oordelen in
 `farsh_review.tsv`, met een reden per paar.
 
-- **116 rijen (18%)** waren toch notatie of uṣūl en staan nu op `uitgesloten`.
+- **108 rijen (17%)** waren toch notatie of uṣūl en staan nu op `uitgesloten`.
   De grootste groep is de hamz van ٱلنَّبِيء en ٱلنُّبُوءة: Nāfiʿ leest dat op
   **alle 82 plaatsen** waar het woord voorkomt, en wat overal geldt is een
   regel en geen woordkeuze. Daarnaast hamza's op een andere zetel
   (`بِلِقَآيِٕ` / `بِلِقَآءِ`), naql-schrijfwijze (`وَٱلۡأُذُنَ` /
-  `وَالُاذْنَ`), een taqlīl-teken waar Ḥafṣ een klinker schrijft, en twee
-  uitlijningsartefacten waarvan er één acht rijen kostte.
+  `وَالُاذْنَ`), een taqlīl-teken waar Ḥafṣ een klinker schrijft. Er stond ook een
+  uitlijningsartefact van acht rijen tussen; dat ontstaat niet meer sinds de
+  uitlijning de notatie negeert.
 - **10 rijen** staan op `onzeker`, en het is allemaal hetzelfde woord:
   ٱلَّٰتِي tegenover اُ۬لتِے. Warsh laat daar de dolk-alif weg, en of dat de
   lezing is (*allatī*) of alleen de spelling van *allātī*, kan ik uit deze
@@ -666,53 +667,52 @@ Qunbul?* niet te stellen.
 
 | paar | | plaatsen | farsh | uṣūl | notatie |
 |---|---|--:|--:|--:|--:|
-| al-Dūrī – al-Sūsī | **binnen één qirāʾa** | 3.658 | **25** | 2.503 | 1.090 |
+| al-Dūrī – al-Sūsī | **binnen één qirāʾa** | 3.662 | **25** | 2.503 | 1.090 |
 | al-Bazzī – Qunbul | **binnen één qirāʾa** | 184 | **34** | 73 | 73 |
-| Qālūn – Warsh | **binnen één qirāʾa** | 5.204 | **369** | 4.505 | 239 |
+| Qālūn – Warsh | **binnen één qirāʾa** | 5.206 | **369** | 4.506 | 239 |
 | Ḥafṣ – Shuʿba | **binnen één qirāʾa** | 592 | **397** | 76 | 73 |
-| Ḥafṣ – Warsh | tussen twee qirāʾāt | 8.282 | **523** | 4.901 | 2.655 |
+| Ḥafṣ – Warsh | tussen twee qirāʾāt | 8.277 | **523** | 4.903 | 2.672 |
 | Shuʿba – al-Bazzī | tussen twee qirāʾāt | 9.114 | **550** | 7.540 | 972 |
 | al-Bazzī – al-Dūrī | tussen twee qirāʾāt | 9.736 | **564** | 8.088 | 1.061 |
 | Shuʿba – Qunbul | tussen twee qirāʾāt | 9.080 | **569** | 7.474 | 986 |
 | Qunbul – al-Dūrī | tussen twee qirāʾāt | 9.808 | **577** | 8.138 | 1.070 |
-| Shuʿba – Qālūn | tussen twee qirāʾāt | 4.220 | **621** | 730 | 2.780 |
+| Shuʿba – Qālūn | tussen twee qirāʾāt | 4.214 | **614** | 731 | 2.796 |
 | Shuʿba – al-Dūrī | tussen twee qirāʾāt | 2.281 | **624** | 1.205 | 391 |
 | Ḥafṣ – al-Dūrī | tussen twee qirāʾāt | 2.342 | **637** | 1.221 | 407 |
-| Ḥafṣ – Qālūn | tussen twee qirāʾāt | 4.287 | **645** | 725 | 2.826 |
+| Ḥafṣ – Qālūn | tussen twee qirāʾāt | 4.281 | **637** | 726 | 2.843 |
 | Qālūn – al-Bazzī | tussen twee qirāʾāt | 11.756 | **647** | 7.482 | 3.578 |
-| Ḥafṣ – al-Bazzī | tussen twee qirāʾāt | 9.225 | **657** | 7.562 | 952 |
-| Ḥafṣ – Qunbul | tussen twee qirāʾāt | 9.183 | **664** | 7.498 | 968 |
+| Ḥafṣ – al-Bazzī | tussen twee qirāʾāt | 9.226 | **657** | 7.562 | 952 |
+| Ḥafṣ – Qunbul | tussen twee qirāʾāt | 9.184 | **664** | 7.498 | 968 |
 | Qālūn – Qunbul | tussen twee qirāʾāt | 11.824 | **670** | 7.518 | 3.588 |
 | Qālūn – al-Dūrī | tussen twee qirāʾāt | 4.622 | **676** | 939 | 2.936 |
-| Shuʿba – al-Sūsī | tussen twee qirāʾāt | 5.772 | **690** | 3.616 | 1.381 |
-| Shuʿba – Warsh | tussen twee qirāʾāt | 8.291 | **706** | 4.889 | 2.623 |
-| Ḥafṣ – al-Sūsī | tussen twee qirāʾāt | 5.828 | **708** | 3.634 | 1.391 |
-| Qālūn – al-Sūsī | tussen twee qirāʾāt | 7.971 | **775** | 3.317 | 3.791 |
-| al-Bazzī – al-Sūsī | tussen twee qirāʾāt | 12.897 | **883** | 10.065 | 1.890 |
-| Qunbul – al-Sūsī | tussen twee qirāʾāt | 12.971 | **898** | 10.114 | 1.900 |
+| Shuʿba – al-Sūsī | tussen twee qirāʾāt | 5.776 | **682** | 3.617 | 1.389 |
+| Shuʿba – Warsh | tussen twee qirāʾāt | 8.285 | **699** | 4.890 | 2.639 |
+| Ḥafṣ – al-Sūsī | tussen twee qirāʾāt | 5.834 | **702** | 3.635 | 1.398 |
+| Qālūn – al-Sūsī | tussen twee qirāʾāt | 7.977 | **743** | 3.321 | 3.821 |
+| al-Bazzī – al-Sūsī | tussen twee qirāʾāt | 12.899 | **874** | 10.068 | 1.898 |
+| Qunbul – al-Sūsī | tussen twee qirāʾāt | 12.973 | **889** | 10.117 | 1.908 |
 | Warsh – al-Bazzī | tussen twee qirāʾāt | 14.073 | **1.575** | 8.565 | 3.671 |
 | Warsh – Qunbul | tussen twee qirāʾāt | 13.993 | **1.588** | 8.526 | 3.619 |
 | Warsh – al-Dūrī | tussen twee qirāʾāt | 9.091 | **1.654** | 4.169 | 2.997 |
-| Warsh – al-Sūsī | tussen twee qirāʾāt | 10.688 | **1.835** | 4.654 | 3.896 |
+| Warsh – al-Sūsī | tussen twee qirāʾāt | 10.695 | **1.756** | 4.708 | 3.929 |
 
 De drie soortkolommen tellen niet op tot *plaatsen*, en dat hoort ook niet:
 het verschil is `uitgesloten` en `onzeker` — een verschoven woordgrens, een
 uitlijningsartefact, de losse letters, en bij Ḥafṣ–Warsh wat het nalezen
-wegstreepte. Dat loopt van 4 rijen (al-Bazzī–Qunbul) tot 303 (Warsh–al-Sūsī).
+wegstreepte. Dat loopt van 4 rijen (al-Bazzī–Qunbul) tot 302 (Warsh–al-Sūsī).
 
 **Twee kolommen, twee vragen.** Het aantal *plaatsen* telt elk verschil mee,
-uṣūl en schrijfwijze inbegrepen, en het hangt vrijwel niet af van welke kant
-links staat: draai het paar om en vrijwel dezelfde plaatsen komen terug. Vrijwel
-— 14 van de 28 paren tellen er 2 of 7 meer of minder, op duizenden, dus
-hoogstens twee promille. Die rest komt niet uit de indeling maar uit de
-uitlijning, en de richting die netter uitvalt is niet altijd de onze: bij
-لِلَّذِينَ tegenover لِلذِينَ maakt de uitlijner met Ḥafṣ links drie rijen
-waarvan één farsh-kandidaat, en met Qālūn links één enkele rij `article_lam`.
-Twee promille is dicht genoeg om de paren ermee te vergelijken, en het is dus de
-maat die over alle 28 paren vergelijkt. Maar hij meet niet hoe ver twee lezingen
+uṣūl en schrijfwijze inbegrepen, en het hangt niet af van welke kant links
+staat: draai een van de 28 paren om en dezelfde plaatsen komen terug, rij voor
+rij. Dat geldt sinds de uitlijning de notatie negeert. Zolang ze verdubbelde
+letters en de hamza binnen een woord nog meewoog, telden 14 van de paren er
+omgekeerd 2 of 7 meer of minder, en maakte de uitlijner bij لِلَّذِينَ tegenover
+لِلذِينَ met Ḥafṣ links drie rijen waarvan één farsh-kandidaat, waar Qālūn links
+één enkele rij `article_lam` gaf. Het is dus de maat die over alle 28 paren
+vergelijkt. Maar hij meet niet hoe ver twee lezingen
 uiteen
 liggen: al-Bazzī en Qunbul passen ṣilat al-mīm overal toe, in hun eentje goed
-voor 6.150 en 6.142 rijen, en Qālūn–Warsh haalt 5.204 plaatsen terwijl het
+voor 6.150 en 6.142 rijen, en Qālūn–Warsh haalt 5.206 plaatsen terwijl het
 *binnen* één qirāʾa valt, omdat Warsh naql toepast (اَ۬لَارْضِ tegenover
 اِ۬لْأَرْضِ) en de hamza verzacht (يُوتِ tegenover يُؤْتِ) waar Qālūn dat niet
 doet.
@@ -741,13 +741,13 @@ De laatste twee zijn de controle: waar geen van beide kanten uṣūl toepast die
 ander niet kent, doet de richting er nauwelijks toe. En er is geen volgorde die
 elke riwāya op zijn betere kant zet — al-Sūsī wil rechts van al-Dūrī staan en
 links van al-Bazzī — dus de vier rijen met Warsh links dragen farsh-getallen van
-1.575 tot 1.835 die meer zeggen over het gezichtspunt van de regels dan over
+1.575 tot 1.756 die meer zeggen over het gezichtspunt van de regels dan over
 Warsh.
 
 De farsh-kolom is de vergelijkbare maat, en die zegt wél wat de
 overleveringsgeschiedenis voorspelt. Twee overleveringen van één qārīʾ
 verschillen in 34 woorden (al-Bazzī–Qunbul) of 25 (al-Dūrī–al-Sūsī); twee
-verschillende lezingen in 523 tot 708. De twee binnen-paren die daar niet in
+verschillende lezingen in 523 tot 702. De twee binnen-paren die daar niet in
 passen — Ḥafṣ–Shuʿba met 397 en Qālūn–Warsh met 369 — zijn met een orde van
 grootte de twee waar de leerlingen van één qārīʾ het meest uiteengaan, en de
 handboeken bevestigen dat: die zetten Ḥafṣ tegenover Shuʿba en Qālūn tegenover
@@ -777,7 +777,7 @@ al-Sūsī en nergens anders — 233, 232, 228, en nul bij de andere vijf.
 **Eén paar is daarna ook gelezen.** Regels classificeren; alleen bij Ḥafṣ–Warsh
 is de farsh-lijst daarna nog woord voor woord doorgenomen. De 27 andere
 paren dragen alleen het regeloordeel, en hun farsh-getal is dus een bovengrens
-— reken op een marge van dezelfde orde als de 18% die het nalezen hier vond.
+— reken op een marge van dezelfde orde als de 17% die het nalezen hier vond.
 
 Bij zes paren is een deel van die marge aanwijsbaar, en het is een beperking van
 de indeler en niet van de data. Hij kent één klasse per rij, en waar twee
@@ -785,11 +785,11 @@ uṣūl-kenmerken in hetzelfde woord samenkomen, vuurt geen van beide regels:
 
 | links | rechts | farsh | twee gestapelde kenmerken | |
 |---|---|--:|--:|--:|
-| al-Bazzī | al-Sūsī | 883 | 222 | 25% |
-| Qunbul | al-Sūsī | 898 | 221 | 25% |
+| al-Bazzī | al-Sūsī | 874 | 222 | 25% |
+| Qunbul | al-Sūsī | 889 | 221 | 25% |
 | al-Bazzī | al-Dūrī | 564 | 86 | 15% |
 | Qunbul | al-Dūrī | 577 | 85 | 15% |
-| Warsh | al-Sūsī | 1.835 | 29 | 2% |
+| Warsh | al-Sūsī | 1.756 | 29 | 2% |
 | Warsh | al-Dūrī | 1.654 | 7 | 0% |
 
 Het patroon is telkens hetzelfde: `لaكuمU` tegenover `للaكuم` — de ene kant
