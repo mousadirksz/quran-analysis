@@ -1,10 +1,10 @@
 # Sources and provenance
 
-Every row in `quran.db` derives from one of the sources below. This file records,
-for each of them, what it is, where it was obtained, which edition it represents,
-under what terms it may be used, and which script turns it into which table — so
-that any figure this project reports can be traced back to a text someone else
-can obtain and check.
+Every row in `quran.db`, and in `lane.db` beside it, derives from one of the
+sources below. This file records, for each of them, what it is, where it was
+obtained, which edition it represents, under what terms it may be used, and
+which script turns it into which table — so that any figure this project
+reports can be traced back to a text someone else can obtain and check.
 
 Nothing in the database is authored here. Where this project has made a judgment
 of its own — a classification, an inferred root, a matched citation — that is
@@ -253,12 +253,86 @@ figures are directional: the rules are written with Hafs as the side looked out
 from, so putting the other riwaya on the left changes the classification (not
 which places differ). See README.md.
 
+## 8. Lane's Arabic–English Lexicon
+
+The lexicon layer: what the classical Arabic lexicographers say a word means,
+in Lane's English, under the root it belongs to.
+
+| | |
+|---|---|
+| **Work** | *An Arabic–English Lexicon, derived from the best and the most copious Eastern sources*, Book I (Book II was never published) |
+| **Author** | Edward William Lane (d. 1876); parts 6–8 edited by Stanley Lane-Poole |
+| **Edition** | London and Edinburgh: Williams and Norgate, 1863–1893, eight parts paged continuously, 3,064 pages; part 8 ends with the "Supplement to parts VII. and VIII." (pp. 2981–3064) |
+| **Digitization** | Perseus Digital Library, Tufts University: TEI XML, licensed Creative Commons Attribution-ShareAlike 3.0 United States |
+| **Edition used here** | the Lane's Lexicon project's corrected database, `lexicon.sqlite` of LexiconDatabase **v1.0.9**, its internal metadata reading `xmlversion v1.0-8-ge077468-359` |
+| **Obtained from** | https://github.com/laneslexicon/LexiconDatabase, tag `v1.0.9`, file `lexicon.sqlite.zip` (SHA-256 `eff9e0528572a1d2d4bc7097da78d938d6db444b0e99e8f1ef4f010c8ab15463`), which unzips to `lexicon.sqlite` (SHA-256 `a16651d5381bbeccf5e26a58a3be77f36e5225374404117835abef90b791ef49`) |
+| **Files in this repo** | `sources/lane_roots.tsv` (its `root` table) and `sources/lane_entries.jsonl.gz` (its `entry` table), both written by `extract_lane.py`, values unaltered |
+| **Licence** | the printed work is in the public domain; the Perseus digitization is CC BY-SA 3.0 US; the project's database is distributed under the GNU General Public License v3 |
+| **Loaded by** | `parse_lane.py` → `lane.db` (`lane_entries`, `lane_meta`), and `lane_roots`, `lane_root_map` in `quran.db` |
+
+**Why this edition and not the Perseus TEI itself.** The Perseus site
+disallows automated fetching, and Perseus' own GitHub repository of lexica
+holds only the Greek and Latin ones. The TEI is available
+twice over: republished by the Alpheios project
+(https://github.com/alpheios-project/lan, Perseus' XML with Alpheios'
+corrections, CC BY-SA 3.0 US) and corrected and restructured by the Lane's
+Lexicon project. The two were compared once, entry by entry on Perseus' node
+ids, and the second is the better text:
+
+- *Roots.* Leaving aside combined headings ("فغو and فغى"), the Lane's Lexicon
+  edition files 920 entries under a different root than the Perseus TEI does,
+  643 of them in the Supplement, where the TEI's root headings run out of step
+  with the entries. Read in a sample of thirty, and six more picked out as
+  suspicious, the edition was right every time: يَافُوخٌ under يفخ, قَاتِلٌ
+  under قتل, قَالَ under قول where the TEI has قوم.
+- *Entries without an id.* The TEI has 3,327 entries without a node id, most
+  of them one-line verb forms ("see 1"). The edition gives 3,020 entries the
+  id of the entry before them with a suffix (`n17368-1`), and drops the
+  "See Supplement" pointers (below).
+
+**What was left out of the extract.** The `entry` table's `perseusxml` (59 MB,
+each entry in Perseus' original Buckwalter-style transliteration, where `xml`
+has Arabic script) and `datasource` (1 on every row);
+the `root` table's `xml`, which holds only the name of the Perseus file a root
+came from, and its `datasource`; and the tables `xref` (an index of every
+Arabic word in the text), `links` (the project's resolution of
+cross-references), `pos`, `alternate`, `itype` and `lexicon`, the last a
+single row of version metadata recorded in the table above.
+
+**What was checked, and what it showed.**
+
+- *Pages.* The start page that `parse_lane.py` derives from the page breaks
+  agrees with the page breaks of the Perseus TEI for 44,445 of the 45,098
+  entries that could be compared (98.6%). The other 653 are one to five pages
+  early, never late: they sit in runs where the edition lost a page break. The
+  edition's own root pages agree with the TEI for 2,878 roots and disagree for
+  2,167, which is why `lane_roots.page` is taken from the entries instead.
+- *"See Supplement".* In the Perseus TEI, 199 main-text headings, from qaf on,
+  say nothing but "See Supplement", many of them for a run of roots at once
+  ("قوع قوف قول قوم قوى"). The edition drops these pointers. A root in such a
+  run links to its Supplement article where the Supplement has one; 12 of the
+  17 corpus roots without an article are in such a run and not in the
+  Supplement, and `lane_root_review.tsv` names the run for each.
+- *Word order in rebuilt phrases.* Where Lane marks a word inside an Arabic
+  phrase with an arrow, the edition replaced the arrow with a link and
+  reordered the phrase: Perseus has the rest of the phrase first and the
+  arrowed part after it, which is the order of the printed line in some places
+  and reading order in others. `python3 analyses.py lane` counts these and
+  checks the ones that quote the Quran against the mushaf, on the consonantal
+  skeleton.
+
+The figures in the first three items come from a one-off comparison with the
+Alpheios TEI, which is not in this repository; the fourth is reproduced by
+`analyses.py` from the files that are.
+
 ---
 
 ## Licences
 
 The Quranic Arabic Corpus is GPL-licensed, which covers both the morphology and
-the word glosses. The OpenITI corpus is openly licensed for scholarly use and
+the word glosses. Lane's Lexicon comes as a GPL v3 database built on a CC BY-SA
+3.0 US digitization of a public-domain book; Perseus asks, beyond the licence,
+that modifications to its XML be offered back to it. The OpenITI corpus is openly licensed for scholarly use and
 its texts are digitizations of printed editions of works long in the public
 domain. This repository redistributes the source texts unmodified under
 `sources/`, except where a file is noted above as normalised, in which case the
@@ -282,6 +356,10 @@ because a source states them. Each is reproducible from the scripts named.
 | `riwaya_diff.translit_a` / `translit_b` | a phonemic transliteration of each word, so that two mushaf orthographies can be compared on what they say rather than on how they spell it | `riwaya_translit.py` |
 | `riwaya_diff.class` / `kind` | which rule of recitation or of notation explains a difference, and therefore whether it is usul, notation or farsh; no source states this classification | `compare_riwayat.py` |
 | `riwayat.qari_*` | which reader each transmitter transmits from, and the death dates; standard reference data, corrected against the complex's own release notes | `compare_riwayat.py` |
+| `lane_root_map` | which Lane article treats which corpus root: four spelling rules, and a reviewed list for the roots they leave over, with `match` recording which | `parse_lane.py`, `lane_root_review.tsv` |
+| `lane_roots.page`, `page_end`; `lane_entries.page`, `page_end` | the pages of the print, from the page breaks inside the entries; the source's own page columns are not used for this | `parse_lane.py` |
+| `lane_entries.text` | the TEI of each entry rendered as plain text: the arrow restored before a cross-referenced word, the aorist vowel written as Lane prints it, verse lines joined with ` / `, the digitizers' notes in braces | `parse_lane.py` |
+| `lane_entries.seq`, `rebuilt_phrases` | the order of the print, and the count of phrases the edition rebuilt around an arrowed word | `parse_lane.py` |
 
 Two consequences worth stating plainly. First, a `wujuh` row asserts that a
 named scholar assigned a meaning and cited a verse; that a given verse is the
