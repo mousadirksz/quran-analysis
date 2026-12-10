@@ -700,8 +700,9 @@ def mushaf(c):
 
 
 def lane(c):
-    """Lane's Lexicon: which corpus roots it covers, and how far the edition's
-    word order holds where it rebuilt a phrase (see parse_lane.py)."""
+    """Lane's Lexicon: which corpus roots it covers, which lemmas have an entry
+    of their own, and how far the edition's word order holds where it rebuilt
+    a phrase (see parse_lane.py and link_lane_lemmas.py)."""
     import parse_lane
     head("Lane's Lexicon: dekking van de wortels en de woordvolgorde")
     present = {r[0] for r in c.execute("SELECT name FROM sqlite_master")}
@@ -735,6 +736,18 @@ def lane(c):
                      " (SELECT root_ar FROM lane_root_map)")
     print("  %s van %s segmenten met een wortel (%.2f%%) vallen onder een wortel met een artikel"
           % (format(covered, ","), format(stems, ","), covered / stems * 100))
+
+    if "lane_lemma_map" in present:
+        import link_lane_lemmas
+        lemmas = one(c, "SELECT COUNT(*) FROM lane_lemma_map")
+        with_entry = one(c, "SELECT COUNT(*) FROM lane_lemma_map WHERE entry_id IS NOT NULL")
+        print("\n  %s van %s lemma's met een wortel hebben een eigen ingang (%.1f%%), gekoppeld als:"
+              % (format(with_entry, ","), format(lemmas, ","), with_entry / lemmas * 100))
+        for match in link_lane_lemmas.MATCHES:
+            n, segs = c.execute(
+                "SELECT COUNT(DISTINCT m.lemma), COUNT(c.lemma) FROM lane_lemma_map m"
+                " JOIN corpus c ON c.lemma = m.lemma WHERE m.match = ?", (match,)).fetchone()
+            print("    %-13s %5s lemma's %7s segmenten" % (match, format(n, ","), format(segs, ",")))
 
     verses = c.execute("SELECT surah, text_ar FROM verses ORDER BY surah, ayah").fetchall()
     po = parse_lane.phrase_order(parse_lane.read_entries(), verses)

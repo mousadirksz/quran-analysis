@@ -79,6 +79,9 @@ a pair:
   weak_final    a corpus root in final waw or ya that nothing above links,
                 served by the heading with the other weak letter: Lane heads
                 some of these with alif maqsura only (قسى -> قسو)
+  pointer       a corpus root whose every article says only "See X" is
+                linked to article X as well: Lane treats most roots in final
+                ya under waw, and heads the ya with a pointer (سعى: See سعو)
   review        read and decided by hand, in lane_root_review.tsv
 
 A corpus root no rule links must have a row in lane_root_review.tsv, linked
@@ -114,7 +117,10 @@ EDITION = "Lane's Lexicon project, LexiconDatabase v1.0.9"
 LAST_PAGE = 3064            # the last page of the printed lexicon
 SUPPLEMENT_FIRST_PAGE = 2983
 
-MATCHES = ("exact", "doubled", "reduplicated", "weak_final", "review")
+MATCHES = ("exact", "doubled", "reduplicated", "weak_final", "pointer", "review")
+
+# the whole text of a pointer entry: "See سعو"
+POINTER = re.compile(r"See ([\u0621-\u064A]+)\.?")
 
 # Arrowed words the edition kept as they were (a word, a split phrase, a
 # pointer) against those it merged with the Arabic around them.
@@ -299,8 +305,27 @@ def read_review():
 # --------------------------------------------------------------------------
 # the links
 
-def link_roots(roots, corpus_roots, review):
-    """{(root_ar, lane_id): match} for every corpus root Lane has an article on."""
+def pointer_targets(roots, entries):
+    """{lane_id: headings} for every article that consists of pointer entries
+    and nothing else, with the headings they send the reader to."""
+    assigned = assign_roots(roots, entries)
+    by_article = defaultdict(list)
+    for e in entries:
+        by_article[assigned[e["id"]]].append(e)
+    out = {}
+    for lane_id, es in by_article.items():
+        if not all(e["type"] == 1 for e in es):
+            continue
+        found = [POINTER.fullmatch(render(e["xml"])[0]) for e in es]
+        if all(found):
+            out[lane_id] = {m.group(1) for m in found}
+    return out
+
+
+def link_roots(roots, corpus_roots, review, pointers):
+    """{(root_ar, lane_id): match} for every corpus root Lane has an article on.
+    `pointers` is pointer_targets(): the articles that only send the reader
+    on, and where to."""
     links = {}
     linked = set()
 
@@ -329,6 +354,20 @@ def link_roots(roots, corpus_roots, review):
             if other in corpus_roots and other not in linked:
                 links.setdefault((other, r["id"]), "weak_final")
     linked |= {root_ar for root_ar, _ in links}
+
+    # A root whose articles all say "See X" is treated under X: the pointer
+    # stays linked, as Lane prints it, and X is linked beside it.
+    by_heading = defaultdict(list)
+    for r in roots:
+        by_heading[MARKS.sub("", r["word"])].append(r["id"])
+    articles = defaultdict(set)
+    for root_ar, lane_id in links:
+        articles[root_ar].add(lane_id)
+    for root_ar, ids in sorted(articles.items()):
+        if all(i in pointers for i in ids):
+            for heading in sorted(set().union(*(pointers[i] for i in ids))):
+                for lane_id in by_heading.get(heading, []):
+                    links.setdefault((root_ar, lane_id), "pointer")
 
     by_place = defaultdict(list)
     for r in roots:
@@ -443,7 +482,7 @@ def main():
     q = sqlite3.connect(DB)
     corpus_roots = {r for (r,) in q.execute(
         "SELECT DISTINCT root_ar FROM corpus WHERE root_ar IS NOT NULL AND root_ar <> ''")}
-    links = link_roots(roots, corpus_roots, review)
+    links = link_roots(roots, corpus_roots, review, pointer_targets(roots, entries))
 
     assigned = assign_roots(roots, entries)
     rendered = {}

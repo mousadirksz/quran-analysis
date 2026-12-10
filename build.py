@@ -79,6 +79,16 @@ STEPS = [
     # sources, because without it every root no rule links stops the step.
     ("parse_lane.py", False, ("sources/lane_roots.tsv", "sources/lane_entries.jsonl.gz",
                               "lane_root_review.tsv")),
+    # Elk lemma aan zijn ingang in Lane: leest wat parse_lane.py net schreef
+    # (lane.db, lane_root_map), en draait dus alleen waar die stap kan draaien;
+    # daarom staan diens bronnen hier ook. lane_lemma_review.tsv is een invoer
+    # zoals lane_root_review.tsv: zonder dat bestand stopt elk lemma waar meer
+    # dan één ingang past de stap.
+    ("link_lane_lemmas.py", False, ("sources/lane_roots.tsv", "sources/lane_entries.jsonl.gz",
+                                    "lane_lemma_review.tsv")),
+    # de regels zelf, na de stap die ze toepast: validate vergelijkt de tabel
+    # met de regels en ziet dus niet dat een regel na een herbouw anders is
+    ("test_lane_lemmas.py", False, ("sources/lane_roots.tsv", "sources/lane_entries.jsonl.gz")),
     # farsh_review.tsv belongs in this list as much as the mushaf files do: it
     # carries the hand verdicts, and without it the step still succeeds and
     # quietly produces a different database -- Hafs-Warsh farsh goes from 521 to
