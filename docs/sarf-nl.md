@@ -211,8 +211,32 @@ de ة is de vrouwelijke uitgang. Weging: مَفْعَلَة.
 
 Niet elke letter uit سألتمونيها in een woord ís een toevoeging. In سَأَلَ zijn
 de س، أ، ل juist alle drie radicalen — het woord betekent "hij vroeg" en de
-wortel is س-أ-ل. Alleen de vergelijking met verwante woorden geeft uitsluitsel,
+wortel is س-ء-ل. Alleen de vergelijking met verwante woorden geeft uitsluitsel,
 niet de letter zelf.
+
+### Alif of hamza?
+
+Van de tien letters is er één die nooit radicaal is: de **alif** (ا). Een alif
+in een woord is een lange ā, en die is óf toegevoegd — de ā van كَاتِب, op het
+patroon فَاعِل — óf een و of ي van de wortel die als ā aan de oppervlakte komt:
+قَالَ is ق-و-ل (يَقُولُ، قَوْل), بَاعَ is ب-ي-ع (يَبِيعُ، بَيْع).
+
+De **hamza** (ء) is iets heel anders: een medeklinker, gemaakt door de
+stembanden even te sluiten, zoals tussen de twee klinkers van *be-amen*. Zij
+kan even goed radicaal zijn als ك of ب. In het schrift staat zij op een
+drager — een alif (أَ، إِ), een و (ؤ), een ي zonder punten (ئ) — of los op de
+regel (ء). De drager is schrift en geen wortelletter; de hamza zelf wel.
+أَخَذَ is ء-خ-ذ, سَأَلَ is س-ء-ل, قَرَأَ is ق-ر-ء. Een werkwoord met een hamza
+in de wortel heet *mahmūz* (hoofdstuk 9).
+
+Dit boek schrijft de hamza van een wortel daarom altijd als ء, zonder drager:
+ءخذ، سءل، قرء. Het Quranic Arabic Corpus, waar de voorbeelden en tellingen van
+dit boek uit komen, schrijft haar als alif — `اخذ`، `سال`، `قرا` — en de
+database houdt die spelling aan, omdat haar tabellen erop aan elkaar gekoppeld
+zijn. Wie daar een wortel met een alif ziet, leest dus een hamza. Op één wortel
+na: `هات`, die het corpus geeft voor هَاتُوا ("brengt"), waar de alif wél de
+lange ā van het woord is. De telling in hoofdstuk 9 volgt de letters van het
+corpus en zet die ene wortel daardoor bij *mahmūz*.
 
 ---
 
@@ -432,7 +456,7 @@ waar ٱحْمَرَّ "rood worden" is, is ٱحْمَارَّ "diep rood worden"
 wel IX (ٱبْيَضَّتْ، ٱسْوَدَّتْ in 3:106) maar niet XI.
 
 Let op vorm XII in de tabel: het aangetroffen voorbeeld ٱطْمَأَنَّ komt van een
-vierletterige wortel (طمأن) en wordt in dit corpus als XII geannoteerd. De
+vierletterige wortel (طمءن) en wordt in dit corpus als XII geannoteerd. De
 zuivere drieletterige XII (ٱخْشَوْشَنَ, "ruw worden") komt in de Quran niet
 voor.
 
@@ -510,7 +534,7 @@ niet heeft.** Elf wortel-vormparen staan alleen in Warsh, twaalf alleen in
 | 31:18 | صعر | تُصَعِّرۡ | **II** | تُصَٰعِرْ | III |
 | 36:68 | نكس | نُنَكِّسۡهُ | **II** | نَنكُسْهُ | I |
 | 37:8 | سمع | يَسَّمَّعُونَ | **V** | يَسْمَعُونَ | I |
-| 43:18 | نشا | يُنَشَّؤُاْ | **II** | يَّنشَؤُاْ | I |
+| 43:18 | نشء | يُنَشَّؤُاْ | **II** | يَّنشَؤُاْ | I |
 | 68:51 | زلق | لَيُزۡلِقُونَكَ | **IV** | لَيَزْلِقُونَكَ | I |
 | 89:18 | حضض | تَحَٰٓضُّونَ | **VI** | تَحُضُّونَ | I |
 
@@ -526,7 +550,7 @@ vorm V en VI gaat op in de eerste wortelletter en wordt als shadda geschreven.
 Wie de vorm wil herkennen moet die assimilatie eerst terugdraaien — precies de
 vaardigheid uit hoofdstuk 4.
 
-**Drie randgevallen.** Bij سحت (20:61), زلق (68:51) en نشا (43:18) leest Warsh
+**Drie randgevallen.** Bij سحت (20:61), زلق (68:51) en نشء (43:18) leest Warsh
 een werkwoord van vorm I waar Ḥafṣ IV of II leest. Die staan in de linkerlijst
 niet, omdat vorm I van die wortels ook in Ḥafṣ voorkomt — maar alleen als
 naamwoord: السُّحْت، زَلَقًا، النَّشْأة en نَاشِئَة. Als *werkwoord* zijn
@@ -583,7 +607,10 @@ alle onregelmatigheid in het Arabisch.
 
 ### Ṣaḥīḥ — de gave werkwoorden
 
-Geen enkele zwakke letter (و، ي، ا) in de wortel. Drie soorten:
+Geen zwakke letter (و of ي) in de wortel. De klassieke lijst van zwakke
+letters noemt ook de alif, maar een alif is in een wortel altijd een و of ي
+die als ā verschijnt (hoofdstuk 4). De hamza is een medeklinker en telt niet
+als zwak. Drie soorten:
 
 **Sālim** (سَالِم) — helemaal regelmatig, geen hamza en geen verdubbeling:
 كَتَبَ، نَصَرَ، فَتَحَ.
@@ -622,7 +649,7 @@ Bevat één of meer zwakke letters. Vier soorten, genoemd naar de plaats:
 > | Lafīf | 26 | 1,6% |
 >
 > Vier van de 153 *muḍaʿʿaf*-wortels hebben een tweede én derde radicaal die
-> allebei zwak zijn — ايي، جوو، حيي، عيي. Naar de indeling van dit hoofdstuk
+> allebei zwak zijn — ءيي، جوو، حيي، عيي. Naar de indeling van dit hoofdstuk
 > zijn dat *lafīf maqrūn*, en dus niet ṣaḥīḥ; de telling zet ze bij muḍaʿʿaf
 > omdat hun tweede en derde radicaal gelijk zijn. Beide criteria zijn waar en
 > ze snijden elkaar.
@@ -798,7 +825,7 @@ Quran spreekt. كَانَ haalt 25 cellen, مَسَّ maar 6.
 
 #### Mahmūz — met hamza
 
-**امن** — أَمِنَ · 558× in de Quran, 8 cellen geattesteerd
+**ءمن** — أَمِنَ · 558× in de Quran, 8 cellen geattesteerd
 
 | Persoon | Māḍī | Vers | Muḍāriʿ | Vers | Amr | Vers |
 |---|---|---|---|---|---|---|
@@ -808,7 +835,7 @@ Quran spreekt. كَانَ haalt 25 cellen, مَسَّ maar 6.
 | jullie (m.) | أَمِنتُمْ | 2:196 | — |  | — |  |
 | ik | أَمِنتُكُمْ | 12:64 | ءَامَنُكُمْ | 12:64 | — |  |
 
-**اخذ** — أَخَذَ · 260× in de Quran, 14 cellen geattesteerd
+**ءخذ** — أَخَذَ · 260× in de Quran, 14 cellen geattesteerd
 
 | Persoon | Māḍī | Vers | Muḍāriʿ | Vers | Amr | Vers |
 |---|---|---|---|---|---|---|
@@ -909,7 +936,7 @@ Quran spreekt. كَانَ haalt 25 cellen, مَسَّ maar 6.
 
 #### Nāqiṣ — derde letter zwak
 
-**اتي** — أَتَى · 535× in de Quran, 19 cellen geattesteerd
+**ءتي** — أَتَى · 535× in de Quran, 19 cellen geattesteerd
 
 | Persoon | Māḍī | Vers | Muḍāriʿ | Vers | Amr | Vers |
 |---|---|---|---|---|---|---|
@@ -924,7 +951,7 @@ Quran spreekt. كَانَ haalt 25 cellen, مَسَّ maar 6.
 | ik | — |  | ءَاتِيكُم | 20:10 | — |  |
 | wij | أَتَيْنَا | 21:47 | نَأْتِ | 2:106 | — |  |
 
-**راي** — رَءَا · 315× in de Quran, 15 cellen geattesteerd
+**رءي** — رَءَا · 315× in de Quran, 15 cellen geattesteerd
 
 | Persoon | Māḍī | Vers | Muḍāriʿ | Vers | Amr | Vers |
 |---|---|---|---|---|---|---|
@@ -971,7 +998,7 @@ Quran spreekt. كَانَ haalt 25 cellen, مَسَّ maar 6.
 | jij (m.) | ٱسْتَوَيْتَ | 23:28 | — |  | — |  |
 | jullie (m.) | ٱسْتَوَيْتُمْ | 43:13 | لِتَسْتَوُۥا۟ | 43:13 | — |  |
 
-**اوي** — ءَاوَىٰٓ · 14× in de Quran, 5 cellen geattesteerd · vorm IV
+**ءوي** — ءَاوَىٰٓ · 14× in de Quran, 5 cellen geattesteerd · vorm IV
 
 | Persoon | Māḍī | Vers | Muḍāriʿ | Vers | Amr | Vers |
 |---|---|---|---|---|---|---|
@@ -993,14 +1020,14 @@ Let bij het doornemen op deze dingen:
 
 - **Sālim** (علم، جعل): niets bijzonders — de klinker van de derde
   wortelletter wordt een *sukūn* zodra de uitgang met een medeklinker begint.
-- **Mahmūz** (امن، اخذ): let op أَخَذَ → خُذْ, waar de hamza in de
+- **Mahmūz** (ءمن، ءخذ): let op أَخَذَ → خُذْ, waar de hamza in de
   *amr* verdwijnt.
 - **Muḍaʿʿaf** (ضلل، مسس): verdubbeld waar het kan, gescheiden waar het moet.
 - **Mithāl** (وجد، وعد): de و verdwijnt in de *muḍāriʿ* —
   وَعَدَ maar يَعِدُ.
 - **Ajwaf** (قول، كون): قَالَ maar قُلْتُ, en de *ḍamma* verraadt de و;
   vergelijk بِعْتُ met zijn *kasra* van de ي.
-- **Nāqiṣ** (اتي، راي): de eindletter valt weg onder *jazm* en bij de
+- **Nāqiṣ** (ءتي، رءي): de eindletter valt weg onder *jazm* en bij de
   meervoudsuitgang.
 - **Lafīf mafrūq** (وقي): de *amr* قِ is één letter — het kortste
   woord van het Arabisch; in de Quran staat het meervoud قُوٓا۟ (66:6).

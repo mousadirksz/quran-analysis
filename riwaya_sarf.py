@@ -48,11 +48,14 @@ from pathlib import Path
 
 from add_metadata import repair_markers
 from riwaya_translit import key
+from root_letters import hamza_root
 
 HERE = Path(__file__).parent
 DB = HERE / "quran.db"
 
 # (surah, ayah, root, form in Warsh). The Hafs form is read from the corpus.
+# A root is spelled as the corpus stores it, hamza as alif (اتي, نشا), because
+# it is looked up; the tables print it with ء, as the book writes it.
 # Only places where the wazn itself changes: differences of voice, mood,
 # person or bab are farsh too but leave the form alone, and are not listed.
 WAZN = [
@@ -215,10 +218,11 @@ def main():
         for (root, h, w), places in sorted(by.items(), key=lambda x: -len(x[1])):
             shown = ", ".join(places[:6]) + (" ..." if len(places) > 6 else "")
             if args.markdown:
-                print("| %s | bāb %d | bāb %d | %d | %s |" % (root, h, w, len(places), shown))
+                print("| %s | bāb %d | bāb %d | %d | %s |"
+                      % (hamza_root(root), h, w, len(places), shown))
             else:
                 print("%-6s baab %-1d baab %-1d %5d  %s"
-                      % (root, h, w, len(places), shown))
+                      % (hamza_root(root), h, w, len(places), shown))
         six = sum(1 for *_, w in BAB if w == 6)
         print("\n%d plaatsen waar de baab verschilt; %d daarvan zetten een gave"
               % (len(BAB), six))
@@ -237,7 +241,7 @@ def main():
         print("|---|---|---|---|---|---|")
         for r in sorted(new, key=lambda x: (x["surah"], x["ayah"])):
             print("| %d:%d | %s | %s | %s | %s | **%s** |"
-                  % (r["surah"], r["ayah"], r["root"], r["pair"][0] or "",
+                  % (r["surah"], r["ayah"], hamza_root(r["root"]), r["pair"][0] or "",
                      r["hafs"], r["pair"][1] or "", r["warsh"]))
         print("\n**Alleen in de riwaaya van Ḥafṣ** — %d plaatsen, %d wortel-vormparen\n"
               % (sum(len(v) for v in mirror.values()), len(mirror)))
@@ -248,7 +252,7 @@ def main():
             r = rs[0]
             plaatsen = ", ".join("%d:%d" % (x["surah"], x["ayah"]) for x in rs)
             print("| %s | %s | %s | **%s** | %s | %s |"
-                  % (plaatsen, root, r["pair"][0] or "", form,
+                  % (plaatsen, hamza_root(root), r["pair"][0] or "", form,
                      r["pair"][1] or "", r["warsh"]))
         conn.close()
         return
@@ -260,7 +264,7 @@ def main():
               % (len(new), len({(r["root"], r["warsh"]) for r in new})))
         for r in sorted(new, key=lambda x: (x["surah"], x["ayah"])):
             print("  %-9s %-6s Hafs %-4s -> Warsh %-4s   %s | %s"
-                  % ("%d:%d" % (r["surah"], r["ayah"]), r["root"], r["hafs"],
+                  % ("%d:%d" % (r["surah"], r["ayah"]), hamza_root(r["root"]), r["hafs"],
                      r["warsh"], r["pair"][0] or "", r["pair"][1] or ""))
         print("\nalleen in Hafs (%d plaatsen, %d wortel-vormparen):"
               % (sum(len(v) for v in mirror.values()), len(mirror)))
@@ -269,7 +273,7 @@ def main():
             r = rs[0]
             plaatsen = ", ".join("%d:%d" % (x["surah"], x["ayah"]) for x in rs)
             print("  %-9s %-6s Hafs %-4s -> Warsh %-4s   %s | %s"
-                  % (plaatsen, root, form, r["warsh"],
+                  % (plaatsen, hamza_root(root), form, r["warsh"],
                      r["pair"][0] or "", r["pair"][1] or ""))
         conn.close()
         return
@@ -277,8 +281,8 @@ def main():
     print("%-9s %-6s %-6s %-6s %s" % ("vers", "wortel", "hafs", "warsh", "in hafs"))
     for r in sorted(data, key=lambda x: (x["surah"], x["ayah"])):
         print("%-9s %-6s %-6s %-6s %5d%s"
-              % ("%d:%d" % (r["surah"], r["ayah"]), r["root"], r["hafs"], r["warsh"],
-                 r["n_hafs"], "   <-- niet in Hafs" if r["n_hafs"] == 0 else ""))
+              % ("%d:%d" % (r["surah"], r["ayah"]), hamza_root(r["root"]), r["hafs"],
+                 r["warsh"], r["n_hafs"], "   <-- niet in Hafs" if r["n_hafs"] == 0 else ""))
     print("\n%d plaatsen waar de wazn verschilt. %d daarvan zetten een wortel in een"
           % (len(data), len(new)))
     print("vorm die de Hafs-tekst nergens heeft (%d wortel-vormparen); omgekeerd staan"

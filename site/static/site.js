@@ -24,6 +24,14 @@
     return s.normalize("NFD").replace(/[\u{0300}-\u{036F}\u{02BE}\u{02BF}\u{2018}\u{2019}']/gu, "").toLowerCase();
   }
   function hasAr(s) { return /[\u{0600}-\u{06FF}]/u.test(s); }
+  /* A root as the database spells it. The corpus writes the hamza of a root
+     as alif (امن), the pages write it as ء (ء م ن), and a reader may type it
+     on a seat (أمن، سئم، لؤلؤ): every hamza becomes an alif here, so all of them
+     find the same root. arNorm alone would drop ء and keep the seats as
+     و and ي, which is right for a word and wrong for a root. */
+  var HAMZA = /[\u{0621}\u{0624}\u{0626}]/gu;
+  function rootKey(s) { return arNorm(s.replace(HAMZA, "\u{0627}")).replace(/ /g, ""); }
+  function hasHamza(s) { return s.search(HAMZA) >= 0; }   /* search() ignores lastIndex */
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -35,13 +43,16 @@
   document.querySelectorAll("input.filter[data-filter]").forEach(function (inp) {
     var table = document.querySelector(inp.getAttribute("data-filter"));
     if (!table) return;
+    /* Each row is read twice, as words and as roots: a query with a hamza in
+       it is matched against the second reading, so that ءمن and أمن find
+       the row that shows ء م ن, and امن finds it there too. */
     var rows = Array.prototype.map.call(table.tBodies[0].rows, function (tr) {
       var t = tr.textContent;
-      return [tr, fold(t) + " " + arNorm(t).replace(/ /g, "")];
+      return [tr, fold(t) + " " + arNorm(t).replace(/ /g, "") + " " + rootKey(t)];
     });
     inp.addEventListener("input", function () {
       var q = inp.value.trim();
-      var needle = hasAr(q) ? arNorm(q).replace(/ /g, "") : fold(q);
+      var needle = !hasAr(q) ? fold(q) : hasHamza(q) ? rootKey(q) : arNorm(q).replace(/ /g, "");
       rows.forEach(function (r) { r[0].hidden = !!q && r[1].indexOf(needle) < 0; });
     });
   });
@@ -162,11 +173,11 @@
         html += section("Soera", [li("soera/" + s1[0] + "/", s1[0] + ". " + esc(s1[1]), arSpan(s1[2]))]);
       }
       if (hasAr(raw)) {
-        var qa = arNorm(raw), qn = qa.replace(/ /g, "");
+        var qa = arNorm(raw), qn = rootKey(raw);
         var roots = d.roots.filter(function (r) { return r[0] === qn; })
           .concat(qn.length > 1 ? d.roots.filter(function (r) { return r[0] !== qn && r[0].indexOf(qn) === 0; }) : []);
         html += section("Wortels", roots.slice(0, 12).map(function (r) {
-          return li("wortel/" + r[1] + "/", arSpan(r[0].split("").join(" ")), r[2] + "× · " + r[1]);
+          return li("wortel/" + r[1] + "/", arSpan((r[3] || r[0]).split("").join(" ")), r[2] + "× · " + r[1]);
         }), roots.length);
         var lem = d.lemmas.filter(function (l) { return l[1] === qa; })
           .concat(d.lemmas.filter(function (l) { return l[1] !== qa && l[1].indexOf(qa) === 0; }));
@@ -188,7 +199,7 @@
         var ql = fold(raw);
         if (/^[a-z]{1,2}(-[a-z]{1,2}){1,3}$/.test(ql)) {
           html += section("Wortel", d.roots.filter(function (r) { return r[1] === ql; }).map(function (r) {
-            return li("wortel/" + r[1] + "/", arSpan(r[0].split("").join(" ")), r[2] + "×");
+            return li("wortel/" + r[1] + "/", arSpan((r[3] || r[0]).split("").join(" ")), r[2] + "×");
           }));
         }
         var qs = ql.replace(/[-\s]/g, "");

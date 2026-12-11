@@ -171,23 +171,23 @@ ma'iyya 3.
 
 | # | Root | Betekenis | Lemma's | Aantal | Cum. |
 |---|---|---|---|---|---|
-| 1 | اله | God | 3 | 2.851 | 5,7% |
+| 1 | ءله | God | 3 | 2.851 | 5,7% |
 | 2 | قول | zeggen | 6 | 1.722 | 9,2% |
 | 3 | كون | zijn | 3 | 1.390 | 11,9% |
 | 4 | ربب | Heer | 4 | 980 | 13,9% |
-| 5 | امن | geloven | 17 | 879 | 15,7% |
+| 5 | ءمن | geloven | 17 | 879 | 15,7% |
 | 6 | علم | weten | 14 | 854 | 17,4% |
 | 7 | قوم | staan, volk | 22 | 660 | 18,7% |
 
 De top 25 dekt een derde van alle root-dragende woorden, de top 100 zes-tiende.
-De lijst leest als de kernboodschap zelf: God (اله, ربب) spreekt (قول) tot de
-mens over geloof (امن) en ongeloof (كفر), kennis (علم), tekenen (ايي),
+De lijst leest als de kernboodschap zelf: God (ءله, ربب) spreekt (قول) tot de
+mens over geloof (ءمن) en ongeloof (كفر), kennis (علم), tekenen (ءيي),
 boodschappers (رسل), leiding (هدي), barmhartigheid (رحم) en straf (عذب).
 
 **Frequentie en vruchtbaarheid zijn onafhankelijk.** قوم brengt 22 lemma's
-voort, اله maar drie (ٱللَّه 2.699×, إِلَٰه 147× waarvan 34× het meervoud
+voort, ءله maar drie (ٱللَّه 2.699×, إِلَٰه 147× waarvan 34× het meervoud
 ءَالِهَة, en ٱللَّهُمَّ 5×). Omgekeerd zijn er zeer frequente roots met precies
-één lemma: ارض (461×), يوم, ايي, سبل, اهل, يدي — concrete naamwoorden die in
+één lemma: ءرض (461×), يوم, ءيي, سبل, ءهل, يدي — concrete naamwoorden die in
 de Qurantekst nooit een woordfamilie ontwikkelden.
 
 ## 5. Djoez Amma (`juz-amma`, `surah-coverage`)
@@ -307,8 +307,8 @@ drie onafhankelijk gedigitaliseerde teksten en drie eigen parsers.
 
 | Lemma | Root | Wujuh | Verzen |
 |---|---|---|---|
-| إِنسَٰن | انس | 10 | 15 |
-| أَحَد | احد | 6 | 4 |
+| إِنسَٰن | ءنس | 10 | 15 |
+| أَحَد | ءحد | 6 | 4 |
 | كَرِيم | كرم | 6 | 4 |
 | دِين | دين | 5 | 3 |
 
@@ -818,13 +818,13 @@ wortel-en-vorm samen, en dan aan allebei de kanten:
 - **elf wortel-vormparen alleen in Warsh** (22 plaatsen): حزن IV, عقد III,
   سوي V, صلح VI, كذب IV, لقف V, وهن II, سقط VI, هجر IV, صعر III, ظهر V
 - **twaalf alleen in Ḥafṣ** (16 plaatsen): لقف I, وهن IV, عمي II, بدل IV,
-  سقط III, سحت IV, صعر II, نكس II, سمع V, نشا II, زلق IV, حضض VI
+  سقط III, سحت IV, صعر II, نكس II, سمع V, نشء II, زلق IV, حضض VI
 
 Vier wortels staan in beide lijsten — لقف، وهن، سقط، صعر — omdat de wortel maar
 op één plaats voorkomt en juist die plaats verschillend gelezen wordt. Vier van
 de Warsh-lezingen staan met assimilatie geschreven (تَظَّهَّرُونَ = تتظهّرون).
 
-Bij drie wortels — سحت، زلق، نشا — leest Warsh een werkwoord van vorm I waar
+Bij drie wortels — سحت، زلق، نشء — leest Warsh een werkwoord van vorm I waar
 Ḥafṣ IV of II leest. Die tellen in de linkerlijst niet mee omdat vorm I van die
 wortels ook in Ḥafṣ voorkomt, maar uitsluitend als naamwoord (السُّحْت،
 زَلَقًا، النَّشْأة). Gaat de vraag over werkwoorden en niet over wortels, dan is
