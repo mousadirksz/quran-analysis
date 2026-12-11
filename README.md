@@ -352,7 +352,9 @@ Perseus node id, so `wortel/ss-m-d/#lane-n24896` is the entry صَمَدٌ, whic
 the verse pages link to. It reads `quran.db` and `lane.db` read-only (without
 `lane.db` it builds the site without Lane) and writes about 8,000 pages to
 `_site/`, which is not committed. Search runs in the browser, on an index the
-build writes alongside.
+build writes alongside. A switch in the header picks the theme, light, dark or
+the system's, and the browser keeps the choice; without script a page follows
+the system.
 
 ```sh
 pip install -r site/requirements.txt   # markdown-it-py, for the site only
