@@ -16,7 +16,7 @@ It combines four layers:
    classical *wujuh wa-naza'ir* works — spanning four centuries, from 200 to
    597 AH — to the verses their authors cite as evidence for each sense, and,
    where it can be established, to the individual word in that verse.
-4. **A sense alignment**: 5,043 of those senses grouped into 3,298 canonical
+4. **A sense alignment**: 5,043 of those senses grouped into 3,306 canonical
    senses that run across the works, so "which reading does the whole tradition
    carry, and which belongs to one author" becomes a query.
 
@@ -345,7 +345,11 @@ like the books: every document in it — the books, the findings, this README �
 and a page for every sura, verse and root. A verse page holds every layer the
 database has for that verse: the words with their glosses, the morphology and
 the treebank relations, the entry Lane's Lexicon gives each word's lemma, the
-wujuh citations, the riwaya differences against Hafs and al-Nahhas' i'rab. A
+wujuh citations, the riwaya differences against Hafs and al-Nahhas' i'rab. Its
+wujuh table holds the citations whose root a word of the verse carries; one
+that lands on the verse without it (`root_absent`) is named below the table,
+with the verse its word stands in when the quote runs on into it, and a
+candidate verse without the root is left out. A
 root page holds the root's lemmas, where they stand, its wujuh, and Lane's
 article on it, each entry folded under an anchor of its own: `#lane-` and the
 Perseus node id, so `wortel/ss-m-d/#lane-n24896` is the entry صَمَدٌ, which
@@ -493,7 +497,7 @@ so the label reflects the actual use in that verse:
 ### Table `wujuh` — 12,344 rows, one per (citation, verse) pair
 
 1,083 entries (work + headword) across the four works, 4,951 distinct senses,
-450 roots, pointing at 3,635 different verses. 9,947 rows also name the
+450 roots, pointing at 3,635 different verses. 9,899 rows also name the
 individual word of the verse.
 
 | Column | Meaning |
@@ -501,7 +505,7 @@ individual word of the verse.
 | `id` | surrogate key |
 | `work` | `ibnsallam` (2,571 rows), `askari` (2,584), `damaghani` (4,319), `ibnjawzi` (2,870) |
 | `headword` | the entry heading as printed: al-Damaghani writes spaced root letters (`ر ي ب`), the other three whole words (`الريب`) |
-| `root_ar` | root inferred from the data: among the roots of the entry's cited verses, the one whose letters are compatible with the headword. NULL on 602 rows, where no root could be established or the inferred one is not corroborated by the headword |
+| `root_ar` | root inferred from the data: among the roots of the entry's cited verses, the one whose letters are compatible with the headword. NULL on 848 rows: where no root could be established, where the inferred one is not corroborated by the headword, and on every entry about a particle |
 | `sense_nr` | the author's own sense number within the entry (the *wajh*) |
 | `gloss` | the author's short paraphrase of that sense, as parsed; NULL on 224 rows |
 | `quote` | the quoted fragment as it appears in the source text |
@@ -555,13 +559,13 @@ resolves that way.
 
 | Value | Rows | Meaning |
 |---|---|---|
-| `root_unique` | 8,883 | exactly one word in the verse carries the entry's root |
-| `quote_span` | 1,064 | several did; exactly one falls inside the cited span |
-| `root_absent` | 1,106 | the entry's root does not occur in this verse |
-| `multi_in_span` | 577 | several candidates inside the cited span |
-| `root_unverified` | 326 | the inferred root is not corroborated by the headword (particle entries, where a root is an artefact) |
-| `entry_root_unknown` | 276 | no root could be inferred for the entry |
-| `root_outside_quote` | 108 | candidates exist, but none inside the cited span |
+| `root_unique` | 8,868 | exactly one word in the verse carries the entry's root |
+| `quote_span` | 1,031 | several did; exactly one falls inside the cited span |
+| `root_absent` | 908 | the entry's root does not occur in this verse, yet the citation lands here: the quote runs on across a verse boundary and the word stands in the other verse, the author quotes the verse for what surrounds the word, the corpus files the word under another root than the work does, or the sense was parsed under the wrong entry |
+| `multi_in_span` | 580 | several candidates inside the cited span |
+| `root_unverified` | 552 | the inferred root is not corroborated by the headword, which must hold its letters in their order and its hamza, or the entry is on a particle (a function word without a root in the corpus, such as من or حتى), where any root is an artefact |
+| `entry_root_unknown` | 296 | no root could be inferred for the entry |
+| `root_outside_quote` | 105 | candidates exist, but none inside the cited span |
 | `span_unknown` | 4 | several candidates, and the quote could not be located in the verse |
 
 Only the first two fill `word`, `corpus_id` and `form_ar`; the other six leave
@@ -572,7 +576,7 @@ would be counted as one.
 ### Table `sense_alignment` — 5,043 rows
 
 Canonical sense ids laid across the works: 5,043 aligned senses grouped into
-3,298 canonical senses, of which 442 are carried by three or more works and 140
+3,306 canonical senses, of which 442 are carried by three or more works and 142
 by all four. Primary key `(work, headword, sense_nr, gloss)` — the gloss is part
 of the key because a headword is not unique within a work (al-Damaghani has 26
 headwords heading two to four separate entries).
@@ -583,7 +587,7 @@ headwords heading two to four separate entries).
 | `root_ar`, `canonical_gloss` | root and representative gloss of the cluster |
 | `n_works`, `n_senses` | how many works and how many senses the cluster holds |
 | `work`, `headword`, `sense_nr`, `gloss` | the individual sense, joinable back to `wujuh` |
-| `confidence` | `strong` (2,587), `single` (2,143 — a cluster of one), `weak` (313) |
+| `confidence` | `strong` (2,572), `single` (2,161 — a cluster of one), `weak` (310) |
 | `evidence` | why the sense was aligned, e.g. `gloss 1.00, shared verses 2` |
 
 Two signals decide, and both must be earned: overlap in the cited verses
@@ -1182,6 +1186,7 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `resolve_citations.py` | resolves every quoted fragment to sura:aya against the corpus text, in tiers (exact → sura hint → cross-verse → prefix → fuzzy) → `sources/resolved_citations.json` |
 | `substantiate_jk.py` | retries the quotes that failed, using a second, independently typed digitization of Ibn al-Jawzi as a source of correctly typed counterparts (for every work, not only his), and updates `resolved_citations.json` in place |
 | `add_wujuh.py` | drops and rebuilds the `wujuh` table: root inference, word-level linkage, and the three confidence columns |
+| `test_wujuh_roots.py` | unit tests for the root `add_wujuh.py` gives an entry: the article stays off the root, the root's hamza must stand in the headword, particles get none; each case names an entry by its work and its headword in Buckwalter (optional step, runs after `add_wujuh.py`) |
 | `align_senses.py` | builds `sense_alignment`: canonical sense ids across the works (optional step) |
 | `validate.py` | the checks over the finished database (optional step) |
 | `query.py` | command-line query tool with RTL output |
@@ -1343,12 +1348,12 @@ see `SOURCES.md`.
 
 **The wujuh layer only labels the verses the authors themselves quote.** It is
 evidence for a sense, not a full sense-annotation of the Quran. The 450 roots
-covered occur 38,785 times in the corpus; only 6,530 of those occurrences (17%)
-sit in a verse that a wujuh row points at, and only 5,155 (13%) in one a
+covered occur 35,903 times in the corpus; only 6,415 of those occurrences (18%)
+sit in a verse that a wujuh row points at, and only 5,137 (14%) in one a
 `high`-confidence row points at. Every other occurrence of a polysemous word is
 unlabelled — the database does not know which *wajh* applies there. At word
-level the linkage is tighter but narrower still: 9,947 rows name a specific
-word, covering 5,384 distinct corpus segments.
+level the linkage is tighter but narrower still: 9,899 rows name a specific
+word, covering 5,337 distinct corpus segments.
 
 **Filter on `confidence` before counting anything.** 2,622 rows (21%) are `low`,
 i.e. candidate lists in which at most one row per citation is the verse the
@@ -1357,8 +1362,9 @@ phrases most: the single widest citation contributes 152 rows on its own.
 
 **Roots in the `wujuh` table are inferred, not read.** The classical works index
 by headword, not by root, so `add_wujuh.py` derives the root from the roots the
-cited verses actually contain. This cannot work on entries for particles, and
-misfires on headwords the digitization typo'd; 602 rows carry no root. Check the
+cited verses actually contain. Entries on particles get none, since a particle
+has no root and whatever root its verses offer is an artefact, and the inference
+misfires on headwords the digitization typo'd; 848 rows carry no root. Check the
 `headword` before trusting a `root_ar` on a small entry.
 
 **One verse can appear more than once for the same sense** when an author quotes
@@ -1374,8 +1380,8 @@ that carry no citation at all. Sense numbers can therefore have gaps.
 **The four works do not agree, and are not meant to.** They differ in how many
 wujuh a word has, in the order of the senses, and in which verse illustrates
 which sense: for خير Ibn al-Jawzi lists 19 senses, al-Askari 10, Ibn Sallam 8
-and al-Damaghani 7. Of the 450 roots, 167 are covered by a single work, 129 by
-two, 87 by three and 67 by all four. Treat `work` as a dimension, not as
+and al-Damaghani 7. Of the 450 roots, 169 are covered by a single work, 128 by
+two, 87 by three and 66 by all four. Treat `work` as a dimension, not as
 replicate measurements — and use `sense_alignment` when the question is what the
 works have in common.
 

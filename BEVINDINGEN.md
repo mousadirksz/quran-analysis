@@ -291,8 +291,8 @@ De corpus annoteert vorm en functie, maar geen betekenis. Die laag komt uit
 vier klassieke werken over *al-wujuh wa-n-naza'ir*, samen vier eeuwen traditie
 (200–597 AH). Zie README.md voor de bronnen en de pijplijn.
 
-**7.637 → 12.344 citaatrijen**, 1.083 entries, 450 roots, waarvan 9.947 rijen
-gekoppeld aan het concrete woord in het vers. 3.298 canonieke senses, waarvan
+**7.637 → 12.344 citaatrijen**, 1.083 entries, 450 roots, waarvan 9.899 rijen
+gekoppeld aan het concrete woord in het vers. 3.306 canonieke senses, waarvan
 **442 door drie of meer werken gedragen**.
 
 De sterkste validatie kwam van هدى: Ibn Sallam (2e eeuw) geeft er 17 wujuh,

@@ -265,10 +265,12 @@ class Data:
         self.wujuh = defaultdict(list)             # (s, a) -> rows
         self.wujuh_by_root = defaultdict(list)     # root_ar -> rows
         self.wujuh_rows = q("SELECT * FROM wujuh")
+        self.wujuh_citation = defaultdict(list)    # one citation -> its rows
         for r in self.wujuh_rows:
             self.wujuh[(r["surah"], r["ayah"])].append(r)
             if r["root_ar"]:
                 self.wujuh_by_root[r["root_ar"]].append(r)
+            self.wujuh_citation[citation_key(r)].append(r)
         self.alignment = {(r["work"], r["headword"], r["sense_nr"], r["gloss"]): r
                           for r in q("SELECT * FROM sense_alignment")}
         self.agreement = [tuple(r) for r in q(
@@ -838,9 +840,35 @@ zijn morfologie, zinsbouw, wujuh, riwaya-verschillen en iʿrāb.</p>
                description="De 114 soera's van de Koran, met tekst en woord-voor-woord-glossen.")
 
 
+def citation_key(r):
+    return (r["work"], r["headword"], r["sense_nr"], r["quote"])
+
+
+def word_here(r):
+    """Whether the word a wujuh row is about can stand in the row's verse.
+    'root_absent' says no word of the verse has the entry's root. The
+    citation lands there all the same: the quote runs on into another verse
+    (فبشر عباد الذين يستمعون القول: 39:17-18, al-qawl in 39:18), the author
+    quotes the verse for what surrounds the word, the corpus gives the word
+    another root than the work does (تصدى: صدي, not صدد), or the sense was
+    parsed under the wrong entry. Rows without a trusted root (particles)
+    cannot be checked and stay."""
+    return r["word_status"] != "root_absent"
+
+
+def word_verses(data, r):
+    """For a row whose verse lacks the word: the verses of the same quote
+    that hold it, when the quote runs across a verse boundary. For any other
+    status the other verses are alternatives, not the rest of the quote."""
+    if r["match_status"] not in ("cross_verse", "composite"):
+        return []
+    return sorted({(x["surah"], x["ayah"]) for x in data.wujuh_citation[citation_key(r)]
+                   if word_here(x)})
+
+
 def verse_badges(data, key):
     out = []
-    w = [r for r in data.wujuh.get(key, []) if r["confidence"] != "low"]
+    w = [r for r in data.wujuh.get(key, []) if r["confidence"] != "low" and word_here(r)]
     if w:
         out.append(badge(f"wujuh {len(w)}", "b-wujuh"))
     farsh = sum(r["kind"] == "farsh" for r in data.riwaya_hafs.get(key, []))
@@ -994,11 +1022,15 @@ def build_verse(site, data, s, a):
                     f"treebank in de tekst leest maar die er niet staan, zoals de verborgen "
                     f"ḍamīr (mustatir).</p><ul class='implicit'>{items}</ul>")
 
-    # wujuh
+    # wujuh: the table holds the rows whose word can stand in this verse; a
+    # citation that lands here without the entry's root is named below it,
+    # and a candidate verse without the root is no candidate at all
     wj = sorted(data.wujuh.get(key, []),
                 key=lambda r: (WORK_ORDER[r["work"]], r["headword"], r["sense_nr"] or 0))
+    wj_away = [r for r in wj if not word_here(r) and r["confidence"] != "low"]
+    wj = [r for r in wj if word_here(r)]
     wj_html = ""
-    if wj:
+    if wj or wj_away:
         trs = []
         for r in wj:
             label, cls = CONFIDENCE[r["confidence"]]
@@ -1010,11 +1042,28 @@ def build_verse(site, data, s, a):
                 f"<td class='num'>{r['sense_nr']}</td><td class='ar-cell'>{ar(r['gloss'] or '')}</td>"
                 f"<td class='ar-cell'>{ar(r['form_ar'] or '')}</td>"
                 f"<td>{badge(label, cls)}{extra}</td></tr>")
-        wj_html = f"""<section><h2 id="wujuh">Wujuh</h2>
-<p class="muted">Welke betekenis de klassieke werken het woord in dit vers geven. Een kandidaat is
+        table = (f"""<p class="muted">Welke betekenis de klassieke werken het woord in dit vers geven. Een kandidaat is
 een vers uit een lijst van mogelijke verzen; alleen een attestatie is het vers dat de auteur bedoelde.</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Werk</th><th class='ar-h'>Lemma</th><th>Nr</th><th class='ar-h'>Betekenis</th><th class='ar-h'>Woord</th><th>Zekerheid</th></tr></thead>
-<tbody>{''.join(trs)}</tbody></table></div></section>"""
+<tbody>{''.join(trs)}</tbody></table></div>""" if trs else "")
+        away = ""
+        if wj_away:
+            items = []
+            for r in wj_away:
+                head = root_link(p, data, r["root_ar"], r["headword"])
+                there = word_verses(data, r)
+                where = (f" — het citaat loopt door in "
+                         f"{', '.join(verse_link(p, s2, a2) for s2, a2 in there)}, waar het woord staat"
+                         if there else "")
+                items.append(f"<li>{E(WORK_NAME[r['work']])}: {head} <span class='muted'>#{r['sense_nr']}</span> "
+                             f"{ar(r['gloss'] or '')}{where}</li>")
+            away = (f"<h3>Geciteerd, maar zonder de wortel</h3><p class='muted'>Deze citaten vallen op dit vers, "
+                    f"maar geen woord erin heeft volgens het corpus de wortel van hun lemma. Het citaat loopt dan "
+                    f"door in een ander vers, het werk haalt het vers aan om wat eromheen staat, het corpus geeft "
+                    f"het woord een andere wortel dan het werk, of de betekenis is bij het verkeerde lemma "
+                    f"ingelezen.</p><ul class='wujuh-away'>{''.join(dict.fromkeys(items))}</ul>")
+        wj_html = f"""<section><h2 id="wujuh">Wujuh</h2>
+{table}{away}</section>"""
 
     # riwayat
     rw = data.riwaya_hafs.get(key, [])
@@ -1155,16 +1204,20 @@ def build_root(site, data, root_ar):
     wj_html = ""
     if rows:
         senses = defaultdict(lambda: defaultdict(set))   # group -> (work, nr, gloss) -> verses
+        away = defaultdict(set)     # (work, nr, gloss) -> cited verses without the root
         groups = {}
         for w in rows:
             al = data.alignment.get((w["work"], w["headword"], w["sense_nr"], w["gloss"]))
             g = al["canonical_id"] if al else ("los", w["work"], w["headword"], w["sense_nr"])
             groups[g] = al
             sk = (w["work"], w["headword"], w["sense_nr"], w["gloss"])
-            if w["confidence"] != "low":
+            senses[g].setdefault(sk, set())
+            if w["confidence"] == "low":
+                continue
+            if word_here(w):
                 senses[g][sk].add((w["surah"], w["ayah"]))
             else:
-                senses[g].setdefault(sk, set())
+                away[sk].add((w["surah"], w["ayah"]))
 
         def order(g):
             al = groups[g]
@@ -1178,8 +1231,13 @@ def build_root(site, data, root_ar):
             items = []
             for (work, head, nr, gloss), vs in sorted(senses[g].items(),
                                                        key=lambda kv: (WORK_ORDER[kv[0][0]], kv[0][2] or 0)):
-                vl = " ".join(verse_link(p, s, a, cls="chip") for s, a in sorted(vs)) or \
-                    "<span class='muted'>alleen kandidaten</span>"
+                if vs:
+                    vl = " ".join(verse_link(p, s, a, cls="chip") for s, a in sorted(vs))
+                elif away[(work, head, nr, gloss)]:
+                    vl = ("<span class='muted'>alleen verzen zonder deze wortel:</span> " +
+                          ", ".join(verse_link(p, s, a) for s, a in sorted(away[(work, head, nr, gloss)])))
+                else:
+                    vl = "<span class='muted'>alleen kandidaten</span>"
                 items.append(f"<li><b>{E(WORK_NAME[work])}</b> #{nr} {ar(gloss or '')} — {vl}</li>")
             dots = "●" * nworks + "○" * (4 - nworks)
             blocks.append(f"<div class='sense'><h3>{ar(title or '')} "
@@ -1187,7 +1245,7 @@ def build_root(site, data, root_ar):
                           f"<ul>{''.join(items)}</ul></div>")
         wj_html = f"""<section><h2 id="wujuh">Wujuh: wat de klassieke werken erover zeggen</h2>
 <p class="muted">Betekenissen die meer werken delen staan bovenaan (● per werk). De verzen zijn
-attestaties en waarschijnlijke citaten; kandidatenlijsten zijn weggelaten.</p>
+attestaties en waarschijnlijke citaten waarin de wortel staat; kandidatenlijsten zijn weggelaten.</p>
 {''.join(blocks)}</section>"""
 
     lane_html = build_lane_section(p, data, root_ar, by_lemma)
