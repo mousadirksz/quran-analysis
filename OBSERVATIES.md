@@ -119,8 +119,8 @@ segmentvorm, met alle vormen van het lidwoord samengenomen. Top van de
   De rootloze eigennamen zijn weinig in aantal maar frequent in de tekst.
 - **6% van de roots dekt 60% van het root-dragende deel**: de top 100 roots
   leveren 779 lemma's (16,1% van het lexicon) en 23,6% van alle kalimaat.
-- Frequentie en vruchtbaarheid zijn onafhankelijk: ارض is 461x aanwezig met
-  één lemma; قوم brengt 22 lemma's voort; اله (2.851x, nr. 1) heeft er maar
+- Frequentie en vruchtbaarheid zijn onafhankelijk: ءرض is 461x aanwezig met
+  één lemma; قوم brengt 22 lemma's voort; ءله (2.851x, nr. 1) heeft er maar
   drie: ٱللَّه (2.699), إِلَٰه (147, waarvan 34x meervoud ءَالِهَة) en
   ٱللَّهُمَّ (5).
 
@@ -128,34 +128,34 @@ segmentvorm, met alle vormen van het lidwoord samengenomen. Top van de
 
 | # | Root | Kernbetekenis | Lemma's | Aantal | % | Cum. |
 |---|---|---|---|---|---|---|
-| 1 | اله | God, godheid | 3 | 2.851 | 5,71% | 5,7% |
+| 1 | ءله | God, godheid | 3 | 2.851 | 5,71% | 5,7% |
 | 2 | قول | zeggen | 6 | 1.722 | 3,45% | 9,2% |
 | 3 | كون | zijn | 3 | 1.390 | 2,78% | 11,9% |
 | 4 | ربب | Heer | 4 | 980 | 1,96% | 13,9% |
-| 5 | امن | geloven | 17 | 879 | 1,76% | 15,7% |
+| 5 | ءمن | geloven | 17 | 879 | 1,76% | 15,7% |
 | 6 | علم | weten | 14 | 854 | 1,71% | 17,4% |
 | 7 | قوم | staan, volk | 22 | 660 | 1,32% | 18,7% |
-| 8 | اتي | komen | 6 | 549 | 1,10% | 19,8% |
+| 8 | ءتي | komen | 6 | 549 | 1,10% | 19,8% |
 | 9 | كفر | ongeloof | 14 | 525 | 1,05% | 20,8% |
 | 10 | بين | duidelijk, tussen | 13 | 523 | 1,05% | 21,9% |
-| 11 | شيا | willen, ding | 2 | 519 | 1,04% | 22,9% |
+| 11 | شيء | willen, ding | 2 | 519 | 1,04% | 22,9% |
 | 12 | رسل | zenden | 8 | 513 | 1,03% | 23,9% |
-| 13 | ارض | aarde | 1 | 461 | 0,92% | 24,9% |
+| 13 | ءرض | aarde | 1 | 461 | 0,92% | 24,9% |
 | 14 | يوم | dag | 1 | 405 | 0,81% | 25,7% |
-| 15 | ايي | teken | 1 | 382 | 0,76% | 26,4% |
+| 15 | ءيي | teken | 1 | 382 | 0,76% | 26,4% |
 | 16 | سمو | hemel | 6 | 381 | 0,76% | 27,2% |
 | 17 | كلل | alle | 4 | 377 | 0,75% | 28,0% |
 | 18 | عذب | bestraffing | 5 | 373 | 0,75% | 28,7% |
 | 19 | عمل | handelen | 4 | 360 | 0,72% | 29,4% |
 | 20 | جعل | maken | 2 | 346 | 0,69% | 30,1% |
 | 21 | رحم | barmhartigheid | 9 | 339 | 0,68% | 30,8% |
-| 22 | راي | zien | 8 | 328 | 0,66% | 31,5% |
+| 22 | رءي | zien | 8 | 328 | 0,66% | 31,5% |
 | 23 | كتب | schrijven | 7 | 319 | 0,64% | 32,1% |
 | 24 | هدي | leiden | 12 | 316 | 0,63% | 32,7% |
 | 25 | ظلم | onrecht | 12 | 315 | 0,63% | 33,4% |
 
-De top leest als de kernboodschap zelf: God (اله, ربب) spreekt (قول) tot de
-mens over geloof (امن) en ongeloof (كفر), kennis (علم), tekenen (ايي),
+De top leest als de kernboodschap zelf: God (ءله, ربب) spreekt (قول) tot de
+mens over geloof (ءمن) en ongeloof (كفر), kennis (علم), tekenen (ءيي),
 boodschappers (رسل), leiding (هدي), barmhartigheid (رحم) en bestraffing (عذب).
 
 ## Wujuh wa-naza'ir: de polysemielaag

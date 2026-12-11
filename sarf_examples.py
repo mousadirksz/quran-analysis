@@ -21,7 +21,9 @@ cells are filled says something about how the Quran speaks.
 
 Classification uses the corpus' own root letters. Note that the corpus writes
 every hamza in a root as alif, so a root counts as mahmuz when it carries an
-alif in a position where the weak-letter analysis does not explain it.
+alif in a position where the weak-letter analysis does not explain it. The
+tables print a root the way the book writes it, with ء for that hamza
+(root_letters.hamza_root); the queries keep the corpus spelling.
 """
 
 import sqlite3
@@ -29,6 +31,7 @@ import sys
 from pathlib import Path
 
 from add_metadata import repair_markers
+from root_letters import hamza_root
 
 DB = Path(__file__).parent / "quran.db"
 
@@ -182,8 +185,9 @@ def show(cur, t, roots, markdown, per_type=2):
         lemma = lemma_of(cur, root, form)
         cells = sum(1 for _ in par)
         note = f" · vorm {form}" if form else ""
-        head = f"**{root}** — {lemma} · {total}× in de Quran, {cells} cellen geattesteerd{note}"
-        plain = f"  {root}  ({lemma})  {total}x, {cells} cellen" + (f", vorm {form}" if form else "")
+        shown_root = hamza_root(root)
+        head = f"**{shown_root}** — {lemma} · {total}× in de Quran, {cells} cellen geattesteerd{note}"
+        plain = f"  {shown_root}  ({lemma})  {total}x, {cells} cellen" + (f", vorm {form}" if form else "")
         render(par, head, plain, markdown)
         shown += 1
         if shown >= per_type:
@@ -297,9 +301,9 @@ def form_paradigms(cur, markdown=False):
                             (form,)).fetchone()[0]
         lemma = lemma_of(cur, root, form)
         kind = TYPE_NL[classify(root)].split(" — ")[0]
-        head = (f"**Vorm {form} — {root}** · {lemma} · {kind} · {n}× voor deze "
+        head = (f"**Vorm {form} — {hamza_root(root)}** · {lemma} · {kind} · {n}× voor deze "
                 f"wortel, {total}× voor de vorm · {cells} cellen")
-        plain = (f"  vorm {form}  {root} ({lemma}, {kind})  {n}x van {total}x, "
+        plain = (f"  vorm {form}  {hamza_root(root)} ({lemma}, {kind})  {n}x van {total}x, "
                  f"{cells} cellen")
         render(par, head, plain, markdown)
 
@@ -322,8 +326,8 @@ def bab_paradigms(cur, markdown=False):
             continue
         (_, cells), root, n, par = best
         lemma = lemma_of(cur, root)
-        head = f"**Bāb {num} — {pattern} — {root}** · {lemma} · {cells} cellen{note}"
-        plain = f"  bab {num}  {pattern}  {root} ({lemma})  {cells} cellen{note}"
+        head = f"**Bāb {num} — {pattern} — {hamza_root(root)}** · {lemma} · {cells} cellen{note}"
+        plain = f"  bab {num}  {pattern}  {hamza_root(root)} ({lemma})  {cells} cellen{note}"
         render(par, head, plain, markdown)
 
 
@@ -351,9 +355,9 @@ def abwab(cur, markdown=False, per_bab=3):
             continue
         for root, m, i, n in examples:
             if markdown:
-                print(f"| {num} | {pattern} | {root} | {m} | {i} | {n}× |")
+                print(f"| {num} | {pattern} | {hamza_root(root)} | {m} | {i} | {n}× |")
             else:
-                print(f"  bab {num} {pattern:<16} {root:<5} {m:<12} {i:<12} {n}x")
+                print(f"  bab {num} {pattern:<16} {hamza_root(root):<5} {m:<12} {i:<12} {n}x")
     return found
 
 
@@ -414,9 +418,9 @@ def quadriliteral(cur, markdown=False):
         " GROUP BY root_ar ORDER BY n DESC LIMIT 6").fetchall()
     for lemma, root, s, a, n in rows:
         if markdown:
-            print(f"| mujarrad | فَعْلَلَ | {repair_markers(lemma)} ({root}) | {s}:{a} | {n}× |")
+            print(f"| mujarrad | فَعْلَلَ | {repair_markers(lemma)} ({hamza_root(root)}) | {s}:{a} | {n}× |")
         else:
-            print(f"  {root:<6} {repair_markers(lemma):<14} {s}:{a}  {n}x")
+            print(f"  {hamza_root(root):<6} {repair_markers(lemma):<14} {s}:{a}  {n}x")
     if markdown:
         for pattern, ex in (("تَفَعْلَلَ", "تَدَحْرَجَ — rollen"),
                             ("ٱفْعَنْلَلَ", "ٱحْرَنْجَمَ — samendrommen"),

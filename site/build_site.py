@@ -54,6 +54,9 @@ sys.path.insert(0, str(ROOT))
 # verses.text_normalized: the site shows what the database holds.
 from add_metadata import repair_markers  # noqa: E402
 from resolve_citations import normalize  # noqa: E402
+# The corpus writes the hamza of a root as alif (امن); every page writes it
+# as ء (ء م ن). The database and the page addresses keep the corpus spelling.
+from root_letters import hamza_root  # noqa: E402
 
 try:
     from markdown_it import MarkdownIt
@@ -171,6 +174,11 @@ def root_slug(bw):
 
 def spaced(root_ar):
     return " ".join(root_ar)
+
+
+# The heading of the section in the sarf book that says why a root is written
+# with ء; a root page whose corpus spelling has an alif links to it.
+SARF_HAMZA = "Alif of hamza?"
 
 
 def ar(text, cls="ar", tag="span"):
@@ -575,9 +583,9 @@ def verse_link(p, s, a, text=None, cls=""):
 def root_link(p, data, root_ar, text=None):
     r = data.roots.get(root_ar)
     if not r:
-        return ar(root_ar) if root_ar else ""
+        return ar(hamza_root(root_ar)) if root_ar else ""
     return (f'<a class="root" href="{p}wortel/{root_slug(r["root"])}/" lang="ar" dir="rtl">'
-            f'{E(text or spaced(root_ar))}</a>')
+            f'{E(text or spaced(hamza_root(root_ar)))}</a>')
 
 
 # ── Lane's Lexicon ──────────────────────────────────────────────────────────
@@ -1159,18 +1167,25 @@ attestaties en waarschijnlijke citaten; kandidatenlijsten zijn weggelaten.</p>
     lane_html = build_lane_section(p, data, root_ar, by_lemma)
     lane_th = "<th class='ar-h'>Lane</th>" if data.has_lane else ""
 
-    body = f"""{crumbs(p, ("Wortels", "wortel/"), (spaced(root_ar), None))}
+    shown = hamza_root(root_ar)
+    spelling = ""
+    if shown != root_ar:
+        spelling = (f'<p class="meta">De database schrijft deze wortel {ar(root_ar)}, zoals het '
+                    f'corpus: met een alif voor de hamza. Een alif is nooit een wortelletter, dus '
+                    f'staat hier ء. <a href="{p}boeken/sarf/#{gh_slug(SARF_HAMZA)}">Alif of '
+                    f'hamza?</a></p>')
+    body = f"""{crumbs(p, ("Wortels", "wortel/"), (spaced(shown), None))}
 <header class="root-head">
-<h1>{ar(spaced(root_ar), "ar title-ar")} <span class="muted">{slug}</span></h1>
+<h1>{ar(spaced(shown), "ar title-ar")} <span class="muted">{slug}</span></h1>
 <p class="meta">{nl(r['n'])} voorkomens · {r['lemmas']} lemma's · in {r['verses']} verzen van {r['suras']} soera's</p>
-</header>
+{spelling}</header>
 <section><h2 id="lemmas">Lemma's</h2>
 <div class="table-wrap"><table class="data"><thead><tr><th class='ar-h'>Lemma</th><th>Tag</th><th>Vorm</th><th>Voorkomens</th><th>Meest voorkomende gloss</th>{lane_th}</tr></thead>
 <tbody>{''.join(lemma_rows)}</tbody></table></div></section>
 {wj_html}{lane_html}
 <section><h2 id="voorkomens">Waar de wortel staat</h2>{''.join(occ_html)}</section>"""
-    site.write(path, f"Wortel {root_ar}", body, active="wortel", wide=True,
-               description=f"De wortel {spaced(root_ar)} in de Koran: lemma's, voorkomens, "
+    site.write(path, f"Wortel {shown}", body, active="wortel", wide=True,
+               description=f"De wortel {spaced(shown)} in de Koran: lemma's, voorkomens, "
                            f"wujuh{' en Lane' if lane_html else ''}.")
 
 
@@ -1229,12 +1244,19 @@ def build_lane_section(p, data, root_ar, by_lemma):
             f'<span class="muted">{where}{lane_pages(a)} · {n} {"ingang" if n == 1 else "ingangen"}'
             f'</span></h3>{"".join(items)}</div>')
     sources = gh_slug("8. Lane's Arabic–English Lexicon")
+    # Lane's headings keep his edition's spelling, which is neither the corpus'
+    # nor ours: say so where the three differ, on a root with a hamza.
+    spelling = ""
+    if hamza_root(root_ar) != root_ar:
+        spelling = (" Lane's kopjes staan zoals zijn editie ze schrijft: een hamza vooraan in de "
+                    "wortel als alif (<bdi lang=\"ar\">امن</bdi>), verderop als "
+                    "<bdi lang=\"ar\">أ</bdi> (<bdi lang=\"ar\">سأل، قرأ</bdi>).")
     return f"""<section class="lane"><h2 id="lane">Lane's Lexicon</h2>
 <p class="muted">Wat de klassieke Arabische woordenboeken over de wortel zeggen, in het Engels
 samengebracht door Edward William Lane (1863–1893). Elke regel is een woord dat hij behandelt; klik
 om de ingang te lezen. Bij een ingang staat <span class="lane-q">Koran</span> als hij die van een lemma
 uit de tabel hierboven is: dat verband is met regels gelegd, en met de hand waar die twijfelden.
-Een pijl ↓ voor een woord zegt dat het een eigen ingang heeft.</p>
+Een pijl ↓ voor een woord zegt dat het een eigen ingang heeft.{spelling}</p>
 <p><button type="button" class="lane-all" hidden>Alles openen</button></p>
 {''.join(blocks)}{''.join(pointers)}
 <p class="src">Tekst: E. W. Lane, <i>An Arabic–English Lexicon</i> (1863–1893), publiek domein, in de
@@ -1376,7 +1398,7 @@ def build_search(site, data, doc_heads):
                 if x["root_ar"]:
                     lemma_root.setdefault(x["lemma_ar"], x["root_ar"])
     for root_ar, r in sorted(data.roots.items(), key=lambda kv: -kv[1]["n"]):
-        idx["roots"].append([root_ar, root_slug(r["root"]), r["n"]])
+        idx["roots"].append([root_ar, root_slug(r["root"]), r["n"], hamza_root(root_ar)])
     for lem, n in lemma_n.most_common():
         root_ar = lemma_root.get(lem)
         slug = root_slug(data.roots[root_ar]["root"]) if root_ar in data.roots else ""

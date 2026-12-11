@@ -83,6 +83,7 @@ from add_wazifa import WAZIFA
 from add_wujuh import BEST_CONFIDENCE, SPAN_STATUSES
 from resolve_citations import WORKS as PARSED_WORKS
 from resolve_citations import clean_quote, normalize, skeleton
+from root_letters import NOT_HAMZA, hamza_root
 from sarf_video import collect as collect_film
 
 HERE = Path(__file__).parent
@@ -1662,7 +1663,10 @@ def arabic_quotations(cur, args):
         add(surah, ayah, repair_markers(ar))
     for surah, ayah, root in cur.execute(
             "SELECT surah, ayah, root_ar FROM corpus WHERE root_ar IS NOT NULL AND root_ar<>''"):
+        # a root beside its verse, as the corpus spells it and as the
+        # documents do, with ء for its hamza (see `hamza roots written with ء`)
         add(surah, ayah, root)
+        add(surah, ayah, hamza_root(root))
     # The eight mushaf packages, each word as that package writes it.
     for path in sorted((HERE / "sources").glob("riwaya_*.csv")):
         with open(path, encoding="utf-8") as fh:
@@ -1739,6 +1743,63 @@ def arabic_quotations(cur, args):
         raise Failed("; ".join(parts))
     return ("%d Arabic quotations across %d documents match the mushaf "
             "codepoint for codepoint (compared on NFC)" % (seen, 5))
+
+
+@check("hamza roots written with ء")
+def hamza_roots(cur, args):
+    """No document writes a hamza root the way the corpus stores it.
+
+    The corpus writes the hamza of a root as an alif -- امن for ء-م-ن, سال
+    for س-ء-ل, قرا for ق-ر-ء -- and the database keeps that spelling, because
+    its tables join on it. A reader takes that alif for a long ā, which a
+    root letter never is, so the documents write ء: by hand in the prose, and
+    through root_letters.hamza_root in the tables the scripts print. A table
+    pasted from an older run, or a root copied out of a query, brings the
+    alif back without anyone noticing; this check notices.
+
+    It reads every document for one of those roots as the corpus spells it,
+    either as a bare word (امن) or as root notation, letter by letter with a
+    space or hyphen between them (ا-م-ن). In root notation a hamza on its
+    seat is the same slip (س-أ-ل for س-ء-ل) and is caught too; a bare word
+    on a seat is a word (سأل), not a root, and is left alone. So is anything
+    vowelled -- أَمِنَ is a word -- and anything in code: a fenced block of
+    query output, or a code span that quotes the database's own spelling on
+    purpose (`امن`). The one corpus root whose alif is not a hamza, هات, is
+    in root_letters.NOT_HAMZA and is not looked for."""
+    require_tables(cur, "corpus")
+    alif = {r for (r,) in cur.execute(
+        "SELECT DISTINCT root_ar FROM corpus WHERE root_ar LIKE '%\u0627%'")}
+    alif -= set(NOT_HAMZA)
+    letter = "\u0621-\u064a\u0671-\u06d3"
+    mark = "\u064b-\u065f\u0670\u06d6-\u06ed"
+    sep = " \\-\u2010\u2013"
+    token = re.compile(rf"(?<![{letter}{mark}])(?:[{letter}](?:[{sep}][{letter}]){{2,3}}"
+                       rf"|[{letter}]{{3,4}})(?![{letter}{mark}])")
+    seats = str.maketrans("\u0623\u0625\u0622\u0624\u0626", "\u0627" * 5)
+    docs = sorted(HERE.glob("*.md")) + sorted((HERE / "docs").glob("*.md"))
+    bad, good = [], 0
+    for path in docs:
+        text = path.read_text(encoding="utf-8")
+        # blank code, keeping line numbers and columns
+        text = re.sub(r"^```.*?^```", lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+                      text, flags=re.S | re.M)
+        text = re.sub(r"`[^`\n]*`", lambda m: " " * len(m.group(0)), text)
+        for m in token.finditer(text):
+            letters = re.sub(f"[{sep}]", "", m.group(0))
+            if len(letters) < len(m.group(0)):          # root notation
+                letters = letters.translate(seats)
+            if letters in alif:
+                bad.append("%s:%d %s" % (path.relative_to(HERE),
+                                         text.count("\n", 0, m.start()) + 1, m.group(0)))
+            elif "\u0621" in letters and letters.replace("\u0621", "\u0627") in alif:
+                good += 1
+    if bad:
+        raise Failed("%d hamza root(s) written as the corpus stores them, with an alif "
+                     "for the hamza: %s. Write ء (root_letters.hamza_root); vowel it if it "
+                     "is a word and not a root; put the database's own spelling in code"
+                     % (len(bad), "; ".join(bad[:6])))
+    return (f"{good} hamza roots in {len(docs)} documents, all written with ء; "
+            f"none with the corpus' alif")
 
 
 @check("document figures")
@@ -1878,7 +1939,9 @@ def sarf_book(cur, args):
     other = {}
     for surah, ayah, root in cur.execute(
             "SELECT surah, ayah, root_ar FROM corpus WHERE root_ar IS NOT NULL"):
-        other.setdefault((surah, ayah), set()).add(normalize(root))
+        # the book writes a root's hamza as ء, the corpus as alif
+        other.setdefault((surah, ayah), set()).update(
+            {normalize(root), normalize(hamza_root(root))})
     if cur.execute("SELECT name FROM sqlite_master WHERE name='riwaya_diff'").fetchone():
         for surah, ayah, form in cur.execute(
                 "SELECT surah, ayah_a, form_b FROM riwaya_diff WHERE form_b != ''"):

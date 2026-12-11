@@ -17,6 +17,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from root_letters import hamza_root
+
 DB = Path(__file__).parent / "quran.db"
 JUZ_AMMA = 78  # juz 30 begins at 78:1
 
@@ -131,7 +133,7 @@ def top_roots(c, limit=100):
     for i, (r, lem, n) in enumerate(rows, 1):
         cum += n
         print("  %3d %-8s %7d %8s %5.2f%% %5.1f%%"
-              % (i, r, lem, format(n, ","), n / total * 100, cum / total * 100))
+              % (i, hamza_root(r), lem, format(n, ","), n / total * 100, cum / total * 100))
 
 
 def root_coverage(c):
@@ -380,7 +382,7 @@ def wujuh_juz_amma(c):
     print("  %d lemma's met meer dan een wajh, van %d gelabelde lemma's"
           % (len(rows), labelled))
     for la, r, n, v in rows[:12]:
-        print("    %-12s root %-6s %2d wujuh over %d verzen" % (la, r or "-", n, v))
+        print("    %-12s root %-6s %2d wujuh over %d verzen" % (la, hamza_root(r) or "-", n, v))
 
 
 def referents(c, lemma="إِنسَٰن"):

@@ -80,6 +80,10 @@ LIMIT 5;
 امن    879  17
 ```
 
+`اله` and `امن` are ء-ل-ه and ء-م-ن: the corpus writes a hamza that is a root
+letter as alif, and the database keeps that spelling (see *The hamza in
+`root` and `root_ar`* under the `corpus` table).
+
 **2. One written form, seven different words.** `maa` (مَا) is spelled the same
 everywhere; `kalima_type` + `wazifa` separate the relative pronoun from the
 negator, the *masdariyya*, the redundant *maa*, and so on.
@@ -425,6 +429,19 @@ the corpus leaves empty: all 24,685 pronoun segments — detached, possessive
 suffix or verbal subject suffix — are lemmatized to the canonical detached
 pronoun of their person-gender-number cell, the way English "him"/"his"
 lemmatize to "he".
+
+**The hamza in `root` and `root_ar`.** The corpus writes a hamza that is a
+root letter as an alif — `A` in Buckwalter, ا in Arabic — so the root of
+أَمِنَ is `امن`, of سَأَلَ `سال`, of قَرَأَ `قرا`. That holds for 134 roots; one
+more, `هات` (هَاتُوا, "bring"), has an alif that really is the long ā of the
+word. Both columns keep the corpus spelling, because `wujuh.root_ar` and
+`lane_root_map` join on it and the website names its root pages after `root`
+(`wortel/a-m-n/`), so a query asks for `root_ar = 'امن'`. Everything that shows
+a root to a reader writes the hamza as ء instead — ءمن, سءل, قرء: the books,
+`BEVINDINGEN.md` and `OBSERVATIES.md`, the tables the scripts print for them,
+and the website, whose search finds a root typed either way. All of them go
+through `hamza_root()` in `root_letters.py`, and `validate.py` checks that no
+document writes a hamza root with an alif outside code.
 
 Proper names are *not* generally rootless: of the 3,911 `PN` segments, 3,016
 (77%) carry a root, because most of them are ordinary Arabic words used as names
@@ -1018,7 +1035,7 @@ reading, not something a join can tell.
 ## Data quality
 
 `validate.py` runs its checks over the finished database and is the last step of
-`build.py`. On the committed database, 31 pass and 2 warn — the two warnings are
+`build.py`. On the committed database, 37 pass and 2 warn — the two warnings are
 about the wujuh layer and are described below. It checks the corpus totals and
 the two annotation layers, the referential integrity of `wujuh` against
 `corpus`, *freshness* (the parsed JSONs, `resolved_citations.json` and the
@@ -1178,6 +1195,7 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `extract_lane.py` | extracts the two Lane source files in `sources/` from the Lane's Lexicon project's database (not part of the build; run only for a new release of that database) |
 | `compare_riwayat.py` | aligns all 28 pairs of the eight riwayat word by word and builds `riwayat` and `riwaya_diff`; classifies all 28; `--markdown` rewrites `docs/hafs-warsh.md` (optional step) |
 | `riwaya_translit.py` | the transliteration the riwaya comparison runs on; a module, not a build step |
+| `root_letters.py` | how a root is written for a reader: `hamza_root()` turns the alif the corpus writes for a root's hamza (`امن`) into ء (`ءمن`); used by the website and by the scripts that print the books' tables; a module, not a build step |
 | `test_translit.py` | unit tests for `riwaya_translit`, each case naming a word by `(package, sura, ayah, word)` and cutting it from the source rather than quoting it (optional step, runs before `compare_riwayat.py`) |
 | `test_classify.py` | unit tests for the classifier in `compare_riwayat`: one case per class, what the al-Doori control buys, the reverse-pass rescue and the guard that keeps 2:284 farsh (optional step, runs after `compare_riwayat.py`) |
 | `farsh_review.tsv` | the verdict on each farsh word pair that reading found to be notation or could not settle, with a reason; read by `compare_riwayat.py` |
