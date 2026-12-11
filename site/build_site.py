@@ -498,6 +498,30 @@ def toc_html(headings):
 
 
 # ── the page ────────────────────────────────────────────────────────────────
+# The theme a reader picked (light or dark; site.js keeps it in localStorage),
+# put on <html> before the stylesheet paints anything, so a page never flashes
+# in the other theme first. Without a choice, or without script, the page
+# follows the system. It is the one script inline: everything else waits for
+# site.js.
+THEME_SCRIPT = ('<script>try{var t=localStorage.getItem("qa-theme");'
+                'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}'
+                'catch(e){}</script>')
+
+
+def check_theme_css():
+    """style.css carries the dark colours twice, for a reader who picked dark
+    and for a system that asks for it, and the two must stay the same."""
+    css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+    picked = re.search(r'@media screen \{\s*:root\[data-theme="dark"\] \{(.*?)\}', css, re.S)
+    system = re.search(r'@media screen and \(prefers-color-scheme: dark\) \{\s*'
+                       r':root:not\(\[data-theme="light"\]\) \{(.*?)\}', css, re.S)
+    colours = [dict(re.findall(r"(--[\w-]+):\s*([^;]+);", m.group(1))) if m else {}
+               for m in (picked, system)]
+    if not colours[0] or colours[0] != colours[1]:
+        sys.exit("style.css: de donkere kleuren voor wie donker kiest en voor een donker "
+                 "systeem zijn niet meer gelijk")
+
+
 class Site:
     def __init__(self, out, data, build_info):
         self.out = out
@@ -524,6 +548,7 @@ class Site:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(full_title)}</title>
 {desc}
+{THEME_SCRIPT}
 <link rel="stylesheet" href="{p}static/style.css">
 <link rel="icon" href="{p}static/icon.svg" type="image/svg+xml">
 <script defer src="{p}static/site.js"></script>
@@ -534,6 +559,7 @@ class Site:
 <header class="top"><div class="top-in">
 <a class="brand" href="{p or './'}">Quran-analyse</a>
 <nav class="nav" aria-label="Hoofdmenu">{nav}</nav>
+<div class="theme" id="theme-switch" role="group" aria-label="Thema" hidden></div>
 </div></header>
 <main id="main" class="{'wide' if wide else 'main'}">
 {body}
@@ -1529,6 +1555,7 @@ def main():
     site = Site(out, data, build_info())
     md = make_markdown(data, repo_file_map())
 
+    check_theme_css()
     shutil.copytree(HERE / "static", out / "static")
     build_home(site, data)
     doc_heads = build_docs(site, md)

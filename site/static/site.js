@@ -1,6 +1,6 @@
-/* Quran-analyse — the little the pages do in the browser: filter a table,
-   remember the word-for-word switch, follow the reader in a long document,
-   and search. Every page works without it. */
+/* Quran-analyse — the little the pages do in the browser: keep the reader's
+   theme, filter a table, remember the word-for-word switch, follow the reader
+   in a long document, and search. Every page works without it. */
 (function () {
   "use strict";
   var ROOT = document.body.getAttribute("data-root") || "";
@@ -38,6 +38,44 @@
     });
   }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* The theme: light, dark, or whatever the system asks for. The head of the
+     page already put a stored choice on <html> before the first paint; this
+     draws the switch in the header, keeps the choice, and lets the other open
+     tabs of the site follow it. */
+  var themes = document.getElementById("theme-switch");
+  if (themes) {
+    var THEMES = [
+      ["light", "Licht thema", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+      ["dark", "Donker thema", '<path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.8 6.8 0 0 0 10.6 10.6z"/>'],
+      ["auto", "Volg het systeem", '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>']
+    ];
+    var applyTheme = function (t) {
+      if (t !== "light" && t !== "dark") t = "auto";
+      if (t === "auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", t);
+      Array.prototype.forEach.call(themes.children, function (b) {
+        b.setAttribute("aria-pressed", b.value === t ? "true" : "false");
+      });
+      return t;
+    };
+    THEMES.forEach(function (th) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.value = th[0];
+      b.title = th[1];
+      b.setAttribute("aria-label", th[1]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + th[2] + "</svg>";
+      b.addEventListener("click", function () { store("qa-theme", applyTheme(th[0])); });
+      themes.appendChild(b);
+    });
+    applyTheme(store("qa-theme"));
+    themes.hidden = false;
+    window.addEventListener("storage", function (e) {
+      if (e.key === "qa-theme") applyTheme(e.newValue);
+    });
+  }
 
   /* table filters */
   document.querySelectorAll("input.filter[data-filter]").forEach(function (inp) {
