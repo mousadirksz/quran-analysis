@@ -185,12 +185,12 @@ aanhalingstekens en regeleindes, en de parser vangt dat nu met begrensde
 terugvalregels op.
 
 Totaal: **12.344 citaatrijen** over 1.083 entries (werk + trefwoord), 4.935
-senses en 450 roots, verwijzend naar 3.635 verschillende verzen. 9.947 rijen
+senses en 450 roots, verwijzend naar 3.635 verschillende verzen. 9.899 rijen
 noemen bovendien het concrete *woord* in dat vers waar de wajh over gaat
 (kolommen `word`, `corpus_id`, `form_ar`).
 
-Van de 450 roots wordt er 167 door één werk behandeld, 129 door twee, 87 door
-drie en **67 door alle vier** — dat laatste is het vergelijkingsmateriaal over
+Van de 450 roots wordt er 169 door één werk behandeld, 128 door twee, 87 door
+drie en **66 door alle vier** — dat laatste is het vergelijkingsmateriaal over
 vier eeuwen.
 
 ### Sense-uitlijning over de werken heen
@@ -198,8 +198,8 @@ vier eeuwen.
 Omdat `sense_nr` per werk telt, is Ibn Sallams eerste wajh van هدى ("bayaanan")
 formeel iets anders dan die van Ibn al-Jawzi ("al-bayaan"), terwijl het
 dezelfde wajh is. De tabel `sense_alignment` legt daarom canonieke sense-ids
-over de werken heen: **5.043 uitgelijnde senses in 3.298 canonieke senses**,
-waarvan 442 door drie of meer werken worden gedragen en 140 door alle vier.
+over de werken heen: **5.043 uitgelijnde senses in 3.306 canonieke senses**,
+waarvan 442 door drie of meer werken worden gedragen en 142 door alle vier.
 
 Twee signalen beslissen, en beide moeten verdiend worden: overlap in de
 geciteerde verzen (alleen citaten met confidence high/medium tellen mee — de
@@ -313,7 +313,7 @@ onder de 90% blijven — samen 76 rijen).
   daarmee zo breed als de gedigitaliseerde traditie toelaat.
 - **Geen sense-label per voorkomen.** De klassieke werken citeren
   voorbeeldverzen per sense; ze annoteren de Quran niet uitputtend. De 450
-  gedekte roots komen 38.785 keer voor in de corpus, en slechts 6.530 daarvan
-  (17%) staan in een vers waar een wujuh-rij naar wijst — bij alleen
-  `high`-rijen 5.155 (13%). Een label per voorkomen zou een moderne laag
+  gedekte roots komen 35.903 keer voor in de corpus, en slechts 6.415 daarvan
+  (18%) staan in een vers waar een wujuh-rij naar wijst — bij alleen
+  `high`-rijen 5.137 (14%). Een label per voorkomen zou een moderne laag
   vergen, geen klassieke.
