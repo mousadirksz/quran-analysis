@@ -318,6 +318,11 @@ details > summary { cursor: pointer; color: var(--accent); }
 .root-head h1 { line-height: 1.9; margin-bottom: .6rem; }
 .root-head .meta { margin-top: 0; }
 .root-head h1 .title-ar { font-size: 1.6em; margin: 0 .4rem 0 0; color: var(--accent); }
+/* Amiri Quran (and Amiri) lifts every vowel sign of a word with a dagger alif
+   to the height of that alif, so رَّحْمَٰن stands in the big title of its lemma
+   page with its signs far above the letters. That title is set in KFGQPC Hafs,
+   which keeps each sign on its letter, unless the reader picked a typeface. */
+:root:not([data-arfont]) .lemma-head h1 .title-ar.dagger { font-family: "QA KFGQPC Hafs", var(--ar); }
 
 /* a lemma page: every verse with the lemma, its words marked */
 .hits td { vertical-align: baseline; }
