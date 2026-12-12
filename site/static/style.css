@@ -279,6 +279,8 @@ tr.k-uitgesloten td, tr.k-onzeker td { color: var(--muted); }
 
 /* the text */
 .ar, .w-ar, .title-ar, .root { font-family: var(--ar); }
+/* letter-spacing pulls the vowel signs off their letters: Arabic gets none */
+[lang="ar"] { letter-spacing: normal; }
 .title-ar { font-size: 1.15em; font-weight: 400; margin-left: .5rem; }
 .surah-head h1 .title-ar { color: var(--accent); }
 .verse { padding: 1.1rem 0 1rem; border-bottom: 1px solid var(--line); }
@@ -316,6 +318,14 @@ details > summary { cursor: pointer; color: var(--accent); }
 .root-head h1 { line-height: 1.9; margin-bottom: .6rem; }
 .root-head .meta { margin-top: 0; }
 .root-head h1 .title-ar { font-size: 1.6em; margin: 0 .4rem 0 0; color: var(--accent); }
+
+/* a lemma page: every verse with the lemma, its words marked */
+.hits td { vertical-align: baseline; }
+.hits td.num { white-space: nowrap; width: 1%; }
+.hit-ayah { font-family: var(--ar); font-size: 1.45rem; line-height: 2.1; text-align: right; }
+.hit-ayah mark { background: var(--gold-soft); color: var(--gold); border-radius: .3rem; padding: 0 .15em;
+  box-shadow: inset 0 -2px 0 var(--gold); }
+@media print { .hit-ayah mark { background: none; font-weight: 700; } }
 
 /* Lane's Lexicon on a root page: an article, its entries folded */
 .lane-art { margin: 1.4rem 0; scroll-margin-top: 4.5rem; }

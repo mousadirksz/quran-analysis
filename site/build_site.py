@@ -22,6 +22,8 @@ What is generated, and from where:
   /soera/<n>/<v>/       one page per verse: every layer the database has for it
   /wortel/<slug>/       one page per root: lemmas, occurrences, wujuh, and Lane's
                         article on it, an anchor per entry (#lane-<Perseus node id>)
+  /lemma/<slug>/        one page per lemma: every verse it stands in, the words
+                        that carry it marked; every lemma on the site links here
   /film/...             the films in video/, copied as they are
   /zoeken/              search in the browser: verses, roots, lemmas, glosses,
                         and the headings of the documents
@@ -172,6 +174,30 @@ def root_slug(bw):
     return "-".join(BW_SLUG[c] for c in bw)
 
 
+# A lemma's address: the consonants of its Buckwalter spelling, named as in a
+# root's address, with every hamza as "e" and the vowels and signs left out;
+# lemmas that come out the same are numbered by how often they occur, the most
+# frequent bare: qaAla -> q-a-l, {ll~ah -> a-l-l-h.
+LEMMA_EXTRA = {"'": "e", ">": "e", "<": "e", "&": "e", "}": "e", "{": "a", "|": "a",
+               "Y": "y", "p": "t"}
+
+
+def lemma_slugs(occ):
+    slugs, taken = {}, Counter()
+    for lem in sorted(occ, key=lambda k: (-len(occ[k]), k)):
+        base = "-".join(BW_SLUG.get(c) or LEMMA_EXTRA[c] for c in lem
+                        if c in BW_SLUG or c in LEMMA_EXTRA) or "x"
+        taken[base] += 1
+        slugs[lem] = base if taken[base] == 1 else f"{base}-{taken[base]}"
+    return slugs
+
+
+def lemma_link(p, data, x):
+    """A lemma in Arabic, leading to its page: every verse it stands in."""
+    return (f'<a href="{p}lemma/{data.lemma_slug[x["lemma"]]}/" lang="ar" dir="rtl" '
+            f'title="alle verzen met dit lemma">{E(x["lemma_ar"])}</a>')
+
+
 def spaced(root_ar):
     return " ".join(root_ar)
 
@@ -291,6 +317,15 @@ class Data:
                    SUM(kind = 'farsh') AS farsh, SUM(kind = 'usul') AS usul,
                    SUM(kind = 'notatie') AS notatie
             FROM riwaya_diff GROUP BY riwaya_a, riwaya_b""")
+
+        # lemmas: every segment with a lemma, by the corpus' Buckwalter lemma
+        # (one to one with lemma_ar), and the address of each lemma's page
+        self.lemma_occ = defaultdict(list)         # lemma -> segment rows
+        for segs in self.segments.values():
+            for x in segs:
+                if x["lemma"]:
+                    self.lemma_occ[x["lemma"]].append(x)
+        self.lemma_slug = lemma_slugs(self.lemma_occ)
 
         # roots: Buckwalter and Arabic are one to one in the corpus
         self.roots = {}
@@ -1027,7 +1062,7 @@ def build_verse(site, data, s, a):
             rel = ""
             if syn and syn["rel_label"] and syn["rel_label"] != "NonRel":
                 rel = rel_html(syn)
-            lemma = ar(x["lemma_ar"]) if x["lemma_ar"] else ""
+            lemma = lemma_link(p, data, x) if x["lemma"] else ""
             root = root_link(p, data, x["root_ar"]) if x["root_ar"] else ""
             role = KALIMA.get(x["kalima_type"], x["kalima_type"] or "")
             if x["wazifa"]:
@@ -1215,7 +1250,7 @@ def build_root(site, data, root_ar):
         lane_td = (f"<td class='ar-cell'>{lane_link(p, data, xs[0], on_root_page=True)}</td>"
                    if data.has_lane else "")
         lemma_rows.append(
-            f"<tr><td class='ar-cell big-ar'>{ar(lem)}</td><td>{tag_txt}</td>"
+            f"<tr><td class='ar-cell big-ar'>{lemma_link(p, data, xs[0]) if xs[0]['lemma'] else ar(lem)}</td><td>{tag_txt}</td>"
             f"<td>{', '.join(forms)}</td><td class='num'>{nl(len(xs))}</td>"
             f"<td>{E(data.lemma_gloss.get(lem, ''))}</td>{lane_td}</tr>")
         chips = []
@@ -1228,7 +1263,8 @@ def build_root(site, data, root_ar):
             form = next(f for w, f, _ in data.words[(x["surah"], x["ayah"])] if w == x["word"])
             chips.append(f'<a class="chip" href="{p}soera/{x["surah"]}/{x["ayah"]}/#w{x["word"]}" '
                          f'title="{E(form)}">{x["surah"]}:{x["ayah"]}</a>')
-        occ_html.append(f"<h3>{ar(lem)} <span class='muted'>{nl(len(xs))}×</span></h3>"
+        head = lemma_link(p, data, xs[0]) if xs[0]["lemma"] else ar(lem)
+        occ_html.append(f"<h3>{head} <span class='muted'>{nl(len(xs))}×</span></h3>"
                         f"<div class='chips'>{''.join(chips)}</div>")
 
     # wujuh, grouped by the sense the works share
@@ -1303,6 +1339,62 @@ attestaties en waarschijnlijke citaten waarin de wortel staat; kandidatenlijsten
     site.write(path, f"Wortel {shown}", body, active="wortel", wide=True,
                description=f"De wortel {spaced(shown)} in de Koran: lemma's, voorkomens, "
                            f"wujuh{' en Lane' if lane_html else ''}.")
+
+
+SEGROLE = {"PREFIX": "voorvoegsel", "SUFFIX": "achtervoegsel"}
+
+
+def build_lemma(site, data, lemma):
+    """One lemma: every verse it stands in, the words that carry it marked."""
+    occ = data.lemma_occ[lemma]
+    x0 = occ[0]
+    slug = data.lemma_slug[lemma]
+    path = f"lemma/{slug}/"
+    p = "../../"
+    marked = defaultdict(set)                  # (s, a) -> words with the lemma
+    for x in occ:
+        marked[(x["surah"], x["ayah"])].add(x["word"])
+    rows = []
+    for (s, a), ws in sorted(marked.items()):
+        text = " ".join(f"<mark>{E(f)}</mark>" if w in ws else E(f)
+                        for w, f, _segs in data.words[(s, a)])
+        first = min(ws)
+        rows.append(f'<tr><td class="num"><a href="{p}soera/{s}/{a}/#w{first}">{s}:{a}</a></td>'
+                    f'<td class="hit-ayah" lang="ar" dir="rtl">{text}</td></tr>')
+    root_ar = x0["root_ar"]
+    gloss = data.lemma_gloss.get(x0["lemma_ar"], "")
+    tags = Counter(x["tag"] for x in occ).most_common()
+    tag_txt = ", ".join(f"<abbr title='{E(TAGS.get(t, t))}'>{E(t)}</abbr>" for t, _n in tags)
+    role = Counter(x["segment_type"] for x in occ).most_common(1)[0][0]
+    facts = [f"{nl(len(occ))} voorkomens", f"in {nl(len(marked))} verzen van "
+             f"{nl(len({s for s, _a in marked}))} soera's", tag_txt]
+    if role in SEGROLE:
+        facts.append(SEGROLE[role])
+    if root_ar:
+        facts.append("wortel " + root_link(p, data, root_ar, spaced(hamza_root(root_ar))))
+        lane = lane_link(p, data, x0) if data.has_lane else ""
+        if lane:
+            facts.append("Lane " + lane)
+        trail = crumbs(p, ("Wortels", "wortel/"),
+                       (spaced(hamza_root(root_ar)), f"wortel/{root_slug(data.roots[root_ar]['root'])}/"),
+                       (x0["lemma_ar"], None))
+    else:
+        trail = crumbs(p, ("Koran", "soera/"), ("lemma " + x0["lemma_ar"], None))
+    body = f"""{trail}
+<header class="root-head">
+<h1>{ar(x0["lemma_ar"], "ar title-ar")} <span class="muted">{E(gloss)}</span></h1>
+<p class="meta">{" · ".join(facts)}</p>
+</header>
+<p class="muted">Elk vers waarin dit lemma staat, met de woorden die het dragen gemarkeerd. Het
+versnummer leidt naar het vers, naar het eerste van die woorden.</p>
+<input class="filter" type="search" placeholder="Filter op vers (2:255) of woord…" data-filter="#hits"
+ aria-label="Filter de verzen">
+<div class="table-wrap"><table class="data hits" id="hits"><tbody>
+{"".join(rows)}
+</tbody></table></div>"""
+    site.write(path, f"{x0['lemma_ar']} — lemma", body, active="wortel" if root_ar else "soera",
+               description=f"Het lemma {x0['lemma_ar']} ({gloss}) in de Koran: alle "
+                           f"{nl(len(marked))} verzen, het woord gemarkeerd.")
 
 
 def build_lane_section(p, data, root_ar, by_lemma):
@@ -1507,10 +1599,12 @@ def build_search(site, data, doc_heads):
     }
     lemma_root = {}
     lemma_n = Counter()
+    lemma_bw = {}
     for segs in data.segments.values():
         for x in segs:
             if x["lemma_ar"] and x["segment_type"] == "STEM":
                 lemma_n[x["lemma_ar"]] += 1
+                lemma_bw[x["lemma_ar"]] = x["lemma"]
                 if x["root_ar"]:
                     lemma_root.setdefault(x["lemma_ar"], x["root_ar"])
     for root_ar, r in sorted(data.roots.items(), key=lambda kv: -kv[1]["n"]):
@@ -1518,7 +1612,8 @@ def build_search(site, data, doc_heads):
     for lem, n in lemma_n.most_common():
         root_ar = lemma_root.get(lem)
         slug = root_slug(data.roots[root_ar]["root"]) if root_ar in data.roots else ""
-        idx["lemmas"].append([lem, normalize(lem), slug, n, data.lemma_gloss.get(lem, "")])
+        idx["lemmas"].append([lem, normalize(lem), slug, n, data.lemma_gloss.get(lem, ""),
+                              data.lemma_slug[lemma_bw[lem]]])
     for (s, a), v in data.verses.items():
         gl = " ".join(data.gloss.get((s, a, w), "") for w, _f, _x in data.words[(s, a)])
         idx["verses"].append([s, a, v["text_normalized"], gl])
@@ -1659,6 +1754,8 @@ def main():
     build_root_index(site, data)
     for root_ar in data.roots:
         build_root(site, data, root_ar)
+    for lemma in data.lemma_occ:
+        build_lemma(site, data, lemma)
     build_wujuh_overview(site, data)
     build_riwayat_overview(site, data)
     build_film(site)

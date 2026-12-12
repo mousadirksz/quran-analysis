@@ -342,7 +342,7 @@ and needs `streamlit` and `pandas`.
 
 `site/build_site.py` turns the repository into a static website, in Dutch
 like the books: every document in it — the books, the findings, this README —
-and a page for every sura, verse and root. A verse page holds every layer the
+and a page for every sura, verse, root and lemma. A verse page holds every layer the
 database has for that verse: the words with their glosses, the morphology and
 the treebank relations, the entry Lane's Lexicon gives each word's lemma, the
 wujuh citations, the riwaya differences against Hafs and al-Nahhas' i'rab. Its
@@ -353,8 +353,14 @@ candidate verse without the root is left out. A
 root page holds the root's lemmas, where they stand, its wujuh, and Lane's
 article on it, each entry folded under an anchor of its own: `#lane-` and the
 Perseus node id, so `wortel/ss-m-d/#lane-n24896` is the entry صَمَدٌ, which
-the verse pages link to. It reads `quran.db` and `lane.db` read-only (without
-`lane.db` it builds the site without Lane) and writes about 8,000 pages to
+the verse pages link to. A lemma page lists every verse the lemma stands
+in, with the words that carry it marked, and a filter on verse or word; the
+lemmas on the verse and root pages, and in the search, lead to it. Its address
+is the lemma's consonants, named as in a root's (`lemma/q-a-l/` is قَالَ), with
+a number when two lemmas share them.
+
+It reads `quran.db` and `lane.db` read-only (without
+`lane.db` it builds the site without Lane) and writes about 12,900 pages to
 `_site/`, which is not committed. Search runs in the browser, on an index the
 build writes alongside. A switch in the header picks the theme, light, dark or
 the system's, and the browser keeps the choice; without script a page follows

@@ -242,8 +242,7 @@
         var lem = d.lemmas.filter(function (l) { return l[1] === qa; })
           .concat(d.lemmas.filter(function (l) { return l[1] !== qa && l[1].indexOf(qa) === 0; }));
         html += section("Lemma's", lem.slice(0, 20).map(function (l) {
-          return l[2] ? li("wortel/" + l[2] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]))
-                      : "<li>" + arSpan(l[0]) + '<span class="hit-meta">' + l[3] + "× · " + esc(l[4]) + "</span></li>";
+          return li("lemma/" + l[5] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]));
         }), lem.length);
         var vs = [];
         for (i = 0; i < d.verses.length; i++) {
@@ -276,8 +275,7 @@
           var re = new RegExp("\\b" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
           var lg = d.lemmas.filter(function (l) { return re.test(l[4].toLowerCase()); });
           html += section("Lemma's met dit gloss", lg.slice(0, 20).map(function (l) {
-            return l[2] ? li("wortel/" + l[2] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]))
-                        : "<li>" + arSpan(l[0]) + '<span class="hit-meta">' + esc(l[4]) + "</span></li>";
+            return li("lemma/" + l[5] + "/", arSpan(l[0]), l[3] + "× · " + esc(l[4]));
           }), lg.length);
           var vg = [];
           for (i = 0; i < d.verses.length; i++) {
