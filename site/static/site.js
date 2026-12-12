@@ -1,6 +1,6 @@
 /* Quran-analyse — the little the pages do in the browser: keep the reader's
-   theme, filter a table, remember the word-for-word switch, follow the reader
-   in a long document, and search. Every page works without it. */
+   theme and Arabic typeface, filter a table, remember the word-for-word
+   switch, follow the reader in a long document, and search. Every page works without it. */
 (function () {
   "use strict";
   var ROOT = document.body.getAttribute("data-root") || "";
@@ -74,6 +74,28 @@
     themes.hidden = false;
     window.addEventListener("storage", function (e) {
       if (e.key === "qa-theme") applyTheme(e.newValue);
+    });
+  }
+
+  /* The Arabic typeface. The menu in the header lists the faces the site
+     offers; the head of the page already put a stored choice on <html>. The
+     first option is the default and leaves the attribute off. */
+  var fonts = document.getElementById("font-switch");
+  if (fonts) {
+    var FONT_DEFAULT = fonts.options[0].value;
+    var applyFont = function (f) {
+      var known = Array.prototype.some.call(fonts.options, function (o) { return o.value === f; });
+      if (!known) f = FONT_DEFAULT;
+      if (f === FONT_DEFAULT) document.documentElement.removeAttribute("data-arfont");
+      else document.documentElement.setAttribute("data-arfont", f);
+      fonts.value = f;
+      return f;
+    };
+    fonts.addEventListener("change", function () { store("qa-arfont", applyFont(fonts.value)); });
+    applyFont(store("qa-arfont"));
+    fonts.parentNode.hidden = false;
+    window.addEventListener("storage", function (e) {
+      if (e.key === "qa-arfont") applyFont(e.newValue);
     });
   }
 

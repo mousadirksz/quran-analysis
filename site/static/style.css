@@ -1,11 +1,45 @@
 /* Quran-analyse — one stylesheet for every page. */
 
-/* Amiri Quran (SIL OFL, see fonts/OFL-Amiri.txt), only for Arabic script:
-   the unicode-range makes Latin text fall through to the stacks below, and
-   size-adjust lifts the Arabic to the visual size of the Latin around it. */
+/* The Arabic typefaces, only for Arabic script: the unicode-range makes Latin
+   text fall through to the stacks below, and size-adjust brings the Arabic of
+   each to about the visual size of the Latin around it. Amiri Quran is the
+   default; the menu in the header (site.js) sets data-arfont on <html> to pick
+   another, and a browser only fetches the file of the face a page uses.
+   Licences beside the files in fonts/: SIL OFL 1.1 for Amiri, Amiri Quran,
+   Scheherazade New and Noto Naskh Arabic (Arabic subsets as packaged by
+   Fontsource 5.3.1); the KFGQPC font is the complex's own file, unmodified, as
+   its terms require (fonts/KFGQPC-Hafs-LICENSE.txt). */
 @font-face {
   font-family: "QA Arabic";
   src: url(fonts/amiri-quran-arabic-400-normal.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+  font-display: swap;
+  size-adjust: 118%;
+}
+@font-face {
+  font-family: "QA KFGQPC Hafs";
+  src: url(fonts/kfgqpc-hafs.18.ttf) format("truetype");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+  font-display: swap;
+  size-adjust: 118%;
+}
+@font-face {
+  font-family: "QA Amiri";
+  src: url(fonts/amiri-arabic-400-normal.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+  font-display: swap;
+  size-adjust: 118%;
+}
+@font-face {
+  font-family: "QA Scheherazade";
+  src: url(fonts/scheherazade-new-arabic-400-normal.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+  font-display: swap;
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: "QA Noto Naskh";
+  src: url(fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
   font-display: swap;
   size-adjust: 118%;
@@ -29,9 +63,19 @@
   --code-bg: #f1ede4;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
-  --ar: "QA Arabic", "Amiri Quran", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+  --ar-face: "QA Arabic";
+  --ar: var(--ar-face), "QA Arabic", "Amiri Quran", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
   color-scheme: light dark;
 }
+
+/* The Arabic typeface the reader picked; site/build_site.py checks that every
+   choice in its menu has a rule here. "system" names no web font at all, so
+   the Arabic falls through to what the device has. */
+:root[data-arfont="kfgqpc-hafs"] { --ar-face: "QA KFGQPC Hafs"; }
+:root[data-arfont="amiri"] { --ar-face: "QA Amiri"; }
+:root[data-arfont="scheherazade"] { --ar-face: "QA Scheherazade"; }
+:root[data-arfont="noto-naskh"] { --ar-face: "QA Noto Naskh"; }
+:root[data-arfont="system"] { --ar-face: "QA System"; --ar: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", "Arial", serif; }
 
 /* The theme. The switch in the header sets data-theme on <html> to "light" or
    "dark" when the reader picks one, and removes it when the page is to follow
@@ -86,7 +130,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 17px/1.6 "QA Arabic", var(--sans);
+  font: 17px/1.6 var(--ar-face), var(--sans);
 }
 a { color: var(--accent); text-underline-offset: .15em; text-decoration-thickness: .06em; }
 a:hover { text-decoration-thickness: .12em; }
@@ -122,7 +166,16 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: .2em; cu
 .nav a:hover { color: var(--ink); background: var(--surface-2); }
 .nav a[aria-current] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 /* light, dark or the system's choice; site.js fills it, so without script it stays hidden */
-.theme { margin-left: auto; flex: none; display: flex; gap: .1rem; padding: .15rem;
+.prefs { margin-left: auto; flex: none; display: flex; align-items: center; gap: .5rem; }
+/* the Arabic typeface; site.js wires it, so without script it stays hidden */
+.arfont { display: flex; align-items: center; }
+.arfont[hidden] { display: none; }
+.arfont-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.arfont select { font: inherit; font-size: .85rem; color: var(--muted); background: none; cursor: pointer;
+  height: 2.05rem; padding: 0 .4rem; border: 1px solid var(--line); border-radius: .6rem; max-width: 11rem; }
+.arfont select:hover { color: var(--ink); background: var(--surface-2); }
+.arfont select option { color: var(--ink); background: var(--surface); }
+.theme { flex: none; display: flex; gap: .1rem; padding: .15rem;
   border: 1px solid var(--line); border-radius: .6rem; }
 .theme[hidden] { display: none; }
 .theme button { display: grid; place-items: center; width: 1.9rem; height: 1.7rem; padding: 0;
@@ -182,8 +235,8 @@ input.filter { max-width: 26rem; width: 100%; }
 .toc .l1 { font-weight: 650; margin-top: .6rem; }
 .toc .l1 a { color: var(--ink); }
 .toc .l3 { padding-left: .9rem; }
-.prose { font-family: "QA Arabic", var(--serif); font-size: 1.07rem; line-height: 1.72; max-width: 48rem; min-width: 0; }
-.prose h1, .prose h2, .prose h3, .prose h4 { font-family: "QA Arabic", var(--sans); scroll-margin-top: 4.5rem; }
+.prose { font-family: var(--ar-face), var(--serif); font-size: 1.07rem; line-height: 1.72; max-width: 48rem; min-width: 0; }
+.prose h1, .prose h2, .prose h3, .prose h4 { font-family: var(--ar-face), var(--sans); scroll-margin-top: 4.5rem; }
 .prose h1:not(:first-child) { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1.7rem; }
 .prose blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid var(--line); color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
@@ -196,7 +249,7 @@ p[dir="rtl"] { font-size: 1.25em; line-height: 2; }
 
 /* tables */
 .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); }
-.table-wrap table { border-collapse: collapse; width: 100%; font-family: "QA Arabic", var(--sans); font-size: .9rem; line-height: 1.45; }
+.table-wrap table { border-collapse: collapse; width: 100%; font-family: var(--ar-face), var(--sans); font-size: .9rem; line-height: 1.45; }
 .table-wrap th, .table-wrap td { padding: .42rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .table-wrap th { background: var(--surface-2); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
 .table-wrap tr:last-child td { border-bottom: 0; }
@@ -277,7 +330,7 @@ details > summary { cursor: pointer; color: var(--accent); }
 .lane-q { color: var(--gold); font-size: .85rem; }
 .lane-q bdi { font-size: 1.2rem; }
 .lane-e:target, .lane-ptr:target { background: var(--accent-soft); border-radius: .4rem; }
-.lane-text { font-family: "QA Arabic", var(--serif); font-size: 1rem; line-height: 1.8; max-width: 48rem;
+.lane-text { font-family: var(--ar-face), var(--serif); font-size: 1rem; line-height: 1.8; max-width: 48rem;
   padding: 0 0 .5rem 1.25rem; }
 .lane-text p { margin: .45rem 0; }
 .lane-text bdi { font-size: 1.1em; }
@@ -310,6 +363,13 @@ details > summary { cursor: pointer; color: var(--accent); }
   .top-in { gap: .8rem; }
   .brand { font-size: 0; }
   .brand::before { font-size: 1.3rem; margin: 0; }
+  .prefs { gap: .35rem; }
+  /* on a phone the menu shrinks to a square with an ع on it; tapping it still
+     opens the native list, which shows the names */
+  .arfont { position: relative; }
+  .arfont::before { content: "\0639"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--ar); font-size: 1.15rem; color: var(--muted); pointer-events: none; }
+  .arfont select { width: 2.05rem; padding: 0; color: transparent; -webkit-appearance: none; appearance: none; }
   h1 { font-size: 1.6rem; }
   .hero h1 { font-size: 2rem; }
   .ayah { font-size: 1.5rem; }
