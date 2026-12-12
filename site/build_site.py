@@ -1381,8 +1381,8 @@ def build_lemma(site, data, lemma):
     else:
         trail = crumbs(p, ("Koran", "soera/"), ("lemma " + x0["lemma_ar"], None))
     body = f"""{trail}
-<header class="root-head">
-<h1>{ar(x0["lemma_ar"], "ar title-ar")} <span class="muted">{E(gloss)}</span></h1>
+<header class="root-head lemma-head">
+<h1>{ar(x0["lemma_ar"], "ar title-ar" + (" dagger" if "\u0670" in x0["lemma_ar"] else ""))} <span class="muted">{E(gloss)}</span></h1>
 <p class="meta">{" · ".join(facts)}</p>
 </header>
 <p class="muted">Elk vers waarin dit lemma staat, met de woorden die het dragen gemarkeerd. Het
