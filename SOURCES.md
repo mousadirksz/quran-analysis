@@ -338,9 +338,23 @@ domain. This repository redistributes the source texts unmodified under
 `sources/`, except where a file is noted above as normalised, in which case the
 normalisation is described and the keys and content are unaltered.
 
-The website in `site/` ships one third-party file: the Amiri Quran typeface
-(its Arabic subset, as packaged by Fontsource 5.3.1), under the SIL Open Font
-License 1.1, whose text sits beside it in `site/static/fonts/OFL-Amiri.txt`.
+The website in `site/` ships five third-party typefaces, for the menu that
+picks the Arabic typeface, all in `site/static/fonts/` with their terms beside
+them:
+
+| Typeface | File | Obtained from | Licence |
+|---|---|---|---|
+| Amiri Quran (default) | `amiri-quran-arabic-400-normal.woff2` | Fontsource 5.3.1 (`@fontsource/amiri-quran`), Arabic subset | SIL OFL 1.1, `OFL-Amiri.txt` |
+| Amiri | `amiri-arabic-400-normal.woff2` | Fontsource 5.3.1 (`@fontsource/amiri`), Arabic subset | SIL OFL 1.1, `OFL-Amiri.txt` (the same text, same authors) |
+| Scheherazade New | `scheherazade-new-arabic-400-normal.woff2` | Fontsource 5.3.1 (`@fontsource/scheherazade-new`), Arabic subset | SIL OFL 1.1, `OFL-Scheherazade-New.txt` |
+| Noto Naskh Arabic | `noto-naskh-arabic-arabic-400-normal.woff2` | Fontsource 5.3.1 (`@fontsource/noto-naskh-arabic`), Arabic subset | SIL OFL 1.1, `OFL-Noto-Naskh-Arabic.txt` |
+| KFGQPC HAFS Uthmanic Script v0.18 | `kfgqpc-hafs.18.ttf` | `hafs/font/hafs.18.ttf` of the mirror named in section 7 (commit `281dbbe`), SHA-256 `a0636e68…cbec3a` | the complex's own end-user agreement, `KFGQPC-Hafs-LICENSE.txt` |
+
+The KFGQPC agreement (quoted in section 7) allows use, copying and
+distribution free of cost, but not modification. So that file is shipped
+exactly as the complex distributes it: a TrueType file, not subset and not
+converted to WOFF2, which makes it the largest of the five (237 KB). A
+browser only downloads it for a reader who picks it.
 
 ## Derived, not sourced
 

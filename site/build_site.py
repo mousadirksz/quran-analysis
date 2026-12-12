@@ -503,11 +503,43 @@ def toc_html(headings):
 # The theme a reader picked (light or dark; site.js keeps it in localStorage),
 # put on <html> before the stylesheet paints anything, so a page never flashes
 # in the other theme first. Without a choice, or without script, the page
-# follows the system. It is the one script inline: everything else waits for
-# site.js.
+# follows the system. The Arabic typeface the reader picked goes on <html> the
+# same way, so the Arabic never shows in Amiri Quran first. It is the one
+# script inline: everything else waits for site.js.
+#
+# The Arabic typefaces of the menu in the header: key (data-arfont on <html>,
+# and the value kept under qa-arfont), and the name the menu shows. The first
+# is the default and needs no attribute; style.css has a rule for each of the
+# others, which check_font_css() holds it to.
+ARABIC_FONTS = [
+    ("amiri-quran", "Amiri Quran"),
+    ("kfgqpc-hafs", "KFGQPC Hafs"),
+    ("amiri", "Amiri"),
+    ("scheherazade", "Scheherazade New"),
+    ("noto-naskh", "Noto Naskh Arabic"),
+    ("system", "Lettertype van het systeem"),
+]
+_FONT_KEYS = ",".join(f'"{k}"' for k, _ in ARABIC_FONTS[1:])
 THEME_SCRIPT = ('<script>try{var t=localStorage.getItem("qa-theme");'
-                'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}'
+                'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);'
+                'var f=localStorage.getItem("qa-arfont");'
+                f'if([{_FONT_KEYS}].indexOf(f)>=0)document.documentElement.setAttribute("data-arfont",f)}}'
                 'catch(e){}</script>')
+FONT_MENU = ('<label class="arfont" hidden><span class="arfont-label">Arabisch lettertype</span>'
+             '<select id="font-switch" title="Arabisch lettertype">'
+             + "".join(f'<option value="{k}">{E(label)}</option>' for k, label in ARABIC_FONTS)
+             + '</select></label>')
+
+
+def check_font_css():
+    """Every typeface in the menu has its rule in style.css, and no rule is
+    left over for one the menu no longer offers."""
+    css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+    ruled = set(re.findall(r':root\[data-arfont="([\w-]+)"\]', css))
+    offered = {k for k, _ in ARABIC_FONTS[1:]}
+    if ruled != offered:
+        sys.exit("style.css: de regels voor de Arabische lettertypes passen niet bij het menu "
+                 f"(menu zonder regel: {sorted(offered - ruled)}, regel zonder menu: {sorted(ruled - offered)})")
 
 
 def check_theme_css():
@@ -561,7 +593,7 @@ class Site:
 <header class="top"><div class="top-in">
 <a class="brand" href="{p or './'}">Quran-analyse</a>
 <nav class="nav" aria-label="Hoofdmenu">{nav}</nav>
-<div class="theme" id="theme-switch" role="group" aria-label="Thema" hidden></div>
+<div class="prefs">{FONT_MENU}<div class="theme" id="theme-switch" role="group" aria-label="Thema" hidden></div></div>
 </div></header>
 <main id="main" class="{'wide' if wide else 'main'}">
 {body}
@@ -1614,6 +1646,7 @@ def main():
     md = make_markdown(data, repo_file_map())
 
     check_theme_css()
+    check_font_css()
     shutil.copytree(HERE / "static", out / "static")
     build_home(site, data)
     doc_heads = build_docs(site, md)

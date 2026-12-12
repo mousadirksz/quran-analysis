@@ -358,7 +358,10 @@ the verse pages link to. It reads `quran.db` and `lane.db` read-only (without
 `_site/`, which is not committed. Search runs in the browser, on an index the
 build writes alongside. A switch in the header picks the theme, light, dark or
 the system's, and the browser keeps the choice; without script a page follows
-the system.
+the system. A menu beside it picks the Arabic typeface: Amiri Quran (the
+default), KFGQPC Hafs, Amiri, Scheherazade New, Noto Naskh Arabic, or whatever
+the device has. That choice is kept the same way, and a page only downloads the
+face it shows.
 
 ```sh
 pip install -r site/requirements.txt   # markdown-it-py, for the site only
