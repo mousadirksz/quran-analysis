@@ -1058,6 +1058,9 @@ the two annotation layers, the referential integrity of `wujuh` against
 `match_status` pile its rows onto one verse, or produce several verses per
 citation), a per-status spot check of the citations, and the reference tables.
 
+GitHub Actions runs `validate.py` and every `test_*.py` on each pull request and
+each push to `main`; the site is only published when they pass.
+
 ### Testing the transliteration, not just the database
 
 `validate.py` checks the *database*. `test_translit.py` checks the *function
