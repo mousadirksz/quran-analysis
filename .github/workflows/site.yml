@@ -1,6 +1,9 @@
 # The website: built from quran.db and the Markdown documents by
 # site/build_site.py, checked link by link, and published on GitHub Pages.
 #
+# The test suites and validate.py run alongside the build, on the committed
+# quran.db; nothing is published unless both jobs pass.
+#
 # A pull request only builds and checks. A push to main also publishes, which
 # needs Pages switched on once: Settings → Pages → Source: GitHub Actions.
 name: Site
@@ -19,6 +22,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Every suite runs, also when an earlier one failed. Standard library only.
+      - name: Test suites
+        run: |
+          status=0
+          for suite in test_*.py; do
+            echo "== $suite"
+            python3 "$suite" || status=1
+          done
+          exit $status
+
+      - name: Validate the database
+        if: ${{ !cancelled() }}
+        run: python3 validate.py
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -43,7 +70,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     permissions:
       pages: write
