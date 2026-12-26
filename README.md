@@ -479,21 +479,22 @@ to ism: 346 tagged `INTG` (interrogative) and 237 tagged `COND` (conditional).
 #### `wazifa`
 
 NULL on content words (nouns, verbs, adjectives, pronouns, proper names,
-demonstratives, muqatta'at) — 76,140 segments. The other 37 values are derived
-one-to-one from the corpus tag, which the corpus annotators assigned in context,
-so the label reflects the actual use in that verse:
+demonstratives, muqatta'at) — 76,140 segments. The other 37 values follow the
+corpus tag one-to-one, which the corpus annotators assigned in context, so the
+label reflects the actual use in that verse. Only the waw has been read again in
+other books, see below the list:
 
-`jarr` (preposition, 13,006) · `atf` (coordinating conjunction, 9,450) ·
+`jarr` (preposition, 13,012) · `atf` (coordinating conjunction, 9,493) ·
 `tarif` (definite article, 8,377) · `mawsulah` (relative, 3,575) ·
-`istinafiyyah` (resumptive, 2,925) · `nafiyah` (negation, 2,688) ·
+`istinafiyyah` (resumptive, 2,922) · `nafiyah` (negation, 2,688) ·
 `nasikhah` (inna and its sisters, 2,283) · `tawkid` (emphatic, 1,244) ·
 `zarf_zaman` / `zarf_makan` (adverb of time / place, 1,166 / 669) ·
 `shartiyyah` (conditional, 1,049) · `istifhamiyyah` (interrogative, 946) ·
 `masdariyyah` (subordinating, 684) · `hasr` (restrictive, 558) ·
 `tahqiq` (certainty *qad*, 414) · `nida` (vocative, 376) ·
 `jawab_shart` (apodosis *fa*, 350) · `nahiyah` (prohibitive, 332) ·
-`taliliyyah` (purpose *lam*, 319) · `haliyyah` (circumstantial *waw*, 293) ·
-`zaidah` (redundant, 235) · `kaffah` (preventive *maa*, 162) ·
+`taliliyyah` (purpose *lam*, 319) · `haliyyah` (circumstantial *waw*, 307) ·
+`zaidah` (redundant, 176) · `kaffah` (preventive *maa*, 162) ·
 `istiqbal` (future marker, 161) · `idrab` (retraction *bal*, 122) ·
 `istithnaiyyah` (exceptive *illa*, 104) · `ibtidaiyyah` (inceptive, 90) ·
 `sababiyyah` (causal *fa*, 88) · `amr` (imperative *lam*, 78) ·
@@ -501,7 +502,39 @@ so the label reflects the actual use in that verse:
 `mufassirah` (explicative *an*, 47) · `jawab` (answer particle, 40) ·
 `tahdid` (exhortation, 40) · `fujaiyyah` (surprise *idha*, 35) ·
 `zajr` (aversion *kalla*, 33) · `taswiyah` (equalizing hamza, 6) ·
-`maiyyah` (*waw* of accompaniment, 3).
+`maiyyah` (*waw* of accompaniment, 2).
+
+**The function of the waw.** وَ couples (`atf`), opens a new sentence
+(`istinafiyyah`) or a clause of circumstance (`haliyyah`), opens an oath
+(`jarr`), or stands for "together with" (`maiyyah`). Which of these it is, the
+grammarians discuss verse by verse, and in places the corpus stands alone.
+`waw_review.tsv` holds the 119 waws that were read one by one in four complete
+books of i'rab (`SOURCES.md`, section 9): a row has the function each book
+gives, the verdict, and where needed the reason. The function most of the books
+give wins, if at least two do; a second possibility in a book counts for less
+than its first, and a parenthetical waw (*i'tirad*) counts as `istinafiyyah`.
+Where the books do not settle it, the corpus' own label stays. `wazifa` differs
+from the tag's at 96 of them, and `tag` keeps what the corpus says:
+
+| Corpus tag | `wazifa` now | Places |
+|---|---|--:|
+| `SUP`, redundant | `atf` 53, `haliyyah` 5, `istinafiyyah` 1 | 59 |
+| `CONJ`, coordinating | `istinafiyyah` 11, `jarr` (an oath) 6, `haliyyah` 4 | 21 |
+| `REM`, resumptive | `atf` 10, `haliyyah` 5 | 15 |
+| `COM`, accompaniment | `atf` 1 | 1 |
+
+What was covered: every waw of sura 1 and suras 78–114, and in the whole text
+every waw tagged `SUP`, `P` or `COM` and every waw with a noun behind it that
+two of the books call an oath. The rest has not been read, and there the books
+disagree with the corpus at several hundred places more; `OPENSTAAND.md` has
+the measurement. So take the totals of `atf`, `istinafiyyah` and `haliyyah` for
+the waw as an estimate, and the 34 oaths as counted.
+
+No waw is `zaidah` any more. None of the four books chooses that for one of the
+59 `SUP` waws, most of which follow a question hamza (أَوَلَمْ); Sibawayhi and most
+grammarians call that waw `atf`. The Kufans, who do know a redundant waw, find it
+elsewhere: in 39:73 وَفُتِحَتْ for instance, where the corpus and three of the four
+books have `atf`.
 
 ### Table `wujuh` — 12,344 rows, one per (citation, verse) pair
 
@@ -1050,7 +1083,7 @@ reading, not something a join can tell.
 ## Data quality
 
 `validate.py` runs its checks over the finished database and is the last step of
-`build.py`. On the committed database, 37 pass and 2 warn — the two warnings are
+`build.py`. On the committed database, 38 pass and 2 warn — the two warnings are
 about the wujuh layer and are described below. It checks the corpus totals and
 the two annotation layers, the referential integrity of `wujuh` against
 `corpus`, *freshness* (the parsed JSONs, `resolved_citations.json` and the
@@ -1189,7 +1222,9 @@ correctness figure is the confidence distribution: 9,242 rows (75%) are `high`,
 | `to_sqlite.py` | loads the TSV into the `corpus` table, creates the `words` and `ayat` views and the indexes |
 | `add_kalima_type.py` | adds `kalima_type` from the corpus tag, with per-lemma corrections where classical grammar disagrees with the corpus |
 | `add_damair_lemmas.py` | fills lemmas for personal pronouns |
-| `add_wazifa.py` | adds `wazifa`, mapping each corpus tag to its classical function name |
+| `add_wazifa.py` | adds `wazifa`, mapping each corpus tag to its classical function name, and gives the waws in `waw_review.tsv` the function read there |
+| `waw_review.tsv` | the waws read one by one in four books of i'rab: the function each book gives, the verdict, and the reason where one is needed; read by `add_wazifa.py` |
+| `test_waw_review.py` | unit tests for `verdict()` in `add_wazifa.py`, the rule that makes one function out of the four books |
 | `add_metadata.py` | builds `surahs`, `juz_boundaries`, `hizb_boundaries` and `verses` (optional step) |
 | `parse_tasarif.py` | parses Yahya ibn Sallam's *at-Tasarif* → `sources/tasarif_wujuh.json` (114 entries, 551 senses, 1,871 quotes) |
 | `parse_damaghani.py` | parses al-Damaghani's *Qamus al-Quran* → `sources/damaghani_wujuh.json` (497 entries, 2,329 senses, 3,736 quotes) |
@@ -1403,7 +1438,9 @@ rows have none); the al-Damaghani digitization degrades badly in its second half
 and the parser leans on fallbacks there; al-Askari lists his wujuh in running
 prose in about a dozen entries, where nothing is parsed rather than guessed.
 `kalima_type` and `wazifa` are derived from the corpus' own tagging and inherit
-its analytical choices, which are one defensible reading among several.
+its analytical choices, which are one defensible reading among several. For the
+waw that has been measured against four books of i'rab, see *The function of the
+waw* under `wazifa`.
 
 **Al-Nahhas is one grammarian, and an early one.** The `irab` table holds his
 argument, not a consensus: where he weighs the Basrans against the Kufans, both

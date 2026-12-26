@@ -31,12 +31,14 @@ Verwijderen lukt niet vanuit deze omgeving: de proxy geeft 403 op het
 verwijderen van een branch. *Branches → prullenbak* doet het in vier klikken.
 
 **Twee klassieke iʿrāb-bronnen erbij.** Gewenst zijn al-ʿUkbarī's *al-Tibyān fī
-iʿrāb al-Qurʾān* en Makkī al-Qaysī's *Mushkil iʿrāb al-Qurʾān*; `SOURCES.md`
-noemt ze al als bekende kandidaten met hun OpenITI-identificatie. Een bestand
-ophalen lukt hier als het pad bekend is, maar een pad *vinden* niet: de GitHub
-API geeft 403 door de proxy voor repositories buiten de sessie, en er was geen
-bereikbare index. Nodig is dus één van beide: de directe URL's, of de
-OpenITI-repository toegevoegd aan de sessie.
+iʿrāb al-Qurʾān* en Makkī al-Qaysī's *Mushkil iʿrāb al-Qurʾān*. Het wachten
+was op de directe adressen; die zijn er sinds 26 december 2026, uit de index van
+OpenITI:
+
+- al-ʿUkbarī: `https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0616MuhibbDinCukbari/0616MuhibbDinCukbari.TibyanFiIcrabQuran/0616MuhibbDinCukbari.TibyanFiIcrabQuran.Shamela0022928-ara1`
+- Makkī: `https://raw.githubusercontent.com/OpenITI/0450AH/master/data/0437MakkiIbnHammushQaysi/0437MakkiIbnHammushQaysi.MushkilIcrabQuran/0437MakkiIbnHammushQaysi.MushkilIcrabQuran.Shamela0005538-ara1`
+
+Wat rest is een ontleder per boek, zoals `parse_irab.py` voor al-Naḥḥās.
 
 ## Een modelkeuze, voor wie het Arabisch kent
 
@@ -74,6 +76,36 @@ liggende toets -- een werkwoord zonder vorm waarvan het voorvoegsel een ḍamma
 draagt, is een passief -- vangt de tweede soort mee, dus de twee moeten eerst
 uit elkaar gehaald worden. Het corpus zelf corrigeren hoort niet in deze repo;
 wat wel kan is een correctielijst zoals `add_kalima_type.py` die per lemma heeft.
+
+**De functie van de waw.** Van 119 waws is de functie nagelezen in vier
+iʿrāb-boeken, en op 96 plekken week het corpus af (`waw_review.tsv`; README,
+`wazifa`). De andere waws van soera 1 en 78 tot en met 114 zijn met de boeken
+vergeleken en gaven geen reden om iets te veranderen. De overige 9.219 staan nog
+zoals het corpus ze geeft.
+
+Daar valt nog veel te doen. Een script dat de vier boeken doorzoekt, vond op
+5.045 van die plekken een antwoord in minstens drie boeken. Op 669 plekken
+noemen drie of meer boeken samen een andere functie dan het corpus:
+
+| het corpus | de boeken | plekken |
+|---|---|--:|
+| ʿaṭf | istiʾnāf | 315 |
+| istiʾnāf | ʿaṭf | 200 |
+| ʿaṭf | ḥāl | 88 |
+| istiʾnāf | ḥāl | 38 |
+| ḥāl | ʿaṭf | 23 |
+| ḥāl | istiʾnāf | 4 |
+| ʿaṭf | qasam | 1 |
+
+Die zijn met opzet niet overgenomen, want een script leest niet foutloos. In een
+steekproef van dertig koos het er één verkeerd (3:54, het tweede woord), en een
+andere hoort niet bij een telling thuis: bij 3:7 وَٱلرَّٰسِخُونَ lezen de boeken ʿaṭf
+en het corpus istiʾnāf, en dat is een bekend meningsverschil over de uitleg van
+het vers (al-Naḥḥās bespreekt het, tabel `irab`). Wat nodig is: elke plek lezen
+en in `waw_review.tsv` zetten, en plekken zoals 3:7 aan een leraar voorleggen.
+
+Van de فَ is nog niets vergeleken. Het corpus noemt haar 1.891 keer istiʾnāf,
+517 keer ʿaṭf en 155 keer zāʾida, en daar kan hetzelfde aan de hand zijn.
 
 ## Beslissingen, geen fouten
 

@@ -55,6 +55,7 @@ sys.path.insert(0, str(ROOT))
 # The same repair verses.text_ar received, and the same normalization as
 # verses.text_normalized: the site shows what the database holds.
 from add_metadata import repair_markers  # noqa: E402
+from add_wazifa import WAZIFA  # noqa: E402
 from resolve_citations import normalize  # noqa: E402
 # The corpus writes the hamza of a root as alif (امن); every page writes it
 # as ء (ء م ن). The database and the page addresses keep the corpus spelling.
@@ -1064,9 +1065,14 @@ def build_verse(site, data, s, a):
                 rel = rel_html(syn)
             lemma = lemma_link(p, data, x) if x["lemma"] else ""
             root = root_link(p, data, x["root_ar"]) if x["root_ar"] else ""
-            role = KALIMA.get(x["kalima_type"], x["kalima_type"] or "")
+            role = E(KALIMA.get(x["kalima_type"], x["kalima_type"] or ""))
             if x["wazifa"]:
-                role += f" · {x['wazifa']}"
+                name = E(x["wazifa"])
+                # a waw from waw_review.tsv: the tag beside it says otherwise
+                if x["wazifa"] != WAZIFA[x["tag"]]:
+                    name = (f"<abbr title='nagelezen in vier iʿrāb-boeken; volgens het corpus "
+                            f"{E(WAZIFA[x['tag']])}'>{name}</abbr>")
+                role += f" · {name}"
             lane = (f"<td class='ar-cell'>{lane_link(p, data, x) if x['root_ar'] else ''}</td>"
                     if data.has_lane else "")
             rows.append(
@@ -1074,7 +1080,7 @@ def build_verse(site, data, s, a):
                 f"<td class='ar-cell' lang='ar' dir='rtl'>{E(repair_markers(x['form_ar']))}</td>"
                 f"<td><abbr title='{E(TAGS.get(x['tag'], x['tag']))}'>{E(x['tag'])}</abbr>"
                 f" <span class='muted'>{SEGTYPE.get(x['segment_type'], '')}</span></td>"
-                f"<td>{E(role)}</td><td class='ar-cell'>{lemma}</td><td class='ar-cell'>{root}</td>"
+                f"<td>{role}</td><td class='ar-cell'>{lemma}</td><td class='ar-cell'>{root}</td>"
                 f"{lane}<td>{E(features(x))}</td><td>{rel}</td>"
                 f"<td>{head_of(data, p, s, a, syn) if rel else ''}</td></tr>")
     implicit = data.implicit.get(key, [])

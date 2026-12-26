@@ -59,7 +59,9 @@ STEPS = [
     ("to_sqlite.py", True, ("quranic-corpus-arabic.tsv",)),
     ("add_kalima_type.py", True, ()),
     ("add_damair_lemmas.py", True, ()),
-    ("add_wazifa.py", True, ()),
+    # waw_review.tsv is an input like farsh_review.tsv further down: the function
+    # of the waws that were read in four books of i'rab
+    ("add_wazifa.py", True, ("waw_review.tsv",)),
     ("add_metadata.py", False, ()),
     ("add_translation.py", False, ("sources/word_glosses_en.tsv",)),
     ("parse_tasarif.py", True, ("sources/tasarif.txt",)),

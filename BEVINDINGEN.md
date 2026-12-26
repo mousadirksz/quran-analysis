@@ -163,9 +163,11 @@ telling niet eens als woord meetelt:
   (46 zelfstandige lemma's plus ~16 aangehechte), tegenover ~4.800 inhoudelijke
   lemma's.
 
-De وَ is met zes functies het veelzijdigste woord: 'atf 8.177, isti'nafiyya
-1.034, haliyya 293, za'ida 59, **qasam 28** (dan is het een *harf jarr*) en
-ma'iyya 3.
+De وَ heeft in deze database vijf functies: 'atf 8.220, isti'nafiyya 1.031,
+haliyya 307, **qasam 34** (dan is het een *harf jarr*) en ma'iyya 2. Het corpus
+is de basis, op 96 plekken verbeterd na het nalezen van vier i'rab-boeken
+(README, `wazifa`). De eerste drie aantallen zijn een schatting: buiten de
+nagelezen plekken kiezen die boeken nog honderden keren anders dan het corpus.
 
 ### Roots
 
