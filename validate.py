@@ -76,7 +76,7 @@ from pathlib import Path
 
 from add_metadata import repair_markers
 from compare_riwayat import IDGHAAM_KABIR, has_imala
-from add_wazifa import WAZIFA
+from add_wazifa import PARENTHESIS, WAW, WAZIFA, read_review, verdict
 # BEST_CONFIDENCE keys are exactly the statuses add_wujuh.py turns into rows,
 # and SPAN_STATUSES those whose several verses are one quote instead of
 # alternatives; WORKS is the resolver's list of works with their parsed JSON.
@@ -104,6 +104,13 @@ KALIMA_TYPES = {"ism", "fiil", "harf", "muqattaat"}
 # tags that name a word class rather than a syntactic function; these keep
 # wazifa NULL (see add_wazifa.py)
 CONTENT_TAGS = {"N", "PN", "ADJ", "V", "PRON", "DEM", "IMPN", "INL"}
+
+# The tags the corpus gives a waw, and with them the functions a waw can have.
+WAW_TAGS = ("CONJ", "REM", "CIRC", "SUP", "P", "COM")
+WAW_FUNCTIONS = {WAZIFA[tag] for tag in WAW_TAGS}
+# How the `reden` of a row in waw_review.tsv opens when the row deliberately
+# goes against the count of the four books.
+AGAINST_COUNT = "tegen de telling in"
 
 # derived, not repeated: the works the resolver knows and their parsed JSON,
 # and the match_status values add_wujuh.py writes. Repeating either list here
@@ -274,17 +281,65 @@ def wazifa_values(cur, args):
                 "SELECT wazifa, COUNT(*) FROM corpus WHERE wazifa IS NOT NULL "
                 f"AND wazifa NOT IN ({placeholders(known)}) GROUP BY 1",
                 tuple(known))
-    # every stored wazifa must be the one the tag maps to: catches a partially
-    # applied or stale migration, which the value check alone would not
-    drift = [(tag, wazifa, n) for tag, wazifa, n in cur.execute(
-        "SELECT tag, wazifa, COUNT(*) FROM corpus WHERE wazifa IS NOT NULL "
-        "GROUP BY 1, 2") if WAZIFA.get(tag) != wazifa]
+    # every stored wazifa must be the one the tag maps to, or the one
+    # waw_review.tsv gives that waw: catches a partially applied or stale
+    # migration, which the value check alone would not
+    read = {(*row["place"], row["tag"]): row["oordeel"] for row in read_review()}
+    drift = Counter()
+    for surah, ayah, word, form, tag, wazifa in cur.execute(
+            "SELECT surah, ayah, word, form_bw, tag, wazifa FROM corpus "
+            "WHERE wazifa IS NOT NULL"):
+        want = WAZIFA.get(tag)
+        if form in WAW:
+            want = read.get((surah, ayah, word, tag), want)
+        if wazifa != want:
+            drift[(tag, wazifa)] += 1
     if drift:
-        raise Failed("wazifa does not match the tag mapping: " +
-                     "; ".join(f"{t}->{w} ({n:,})" for t, w, n in drift))
+        raise Failed("wazifa is neither the tag mapping nor waw_review.tsv: " +
+                     "; ".join(f"{t}->{w} ({n:,})" for (t, w), n in drift.items()))
     n = cur.execute(
         "SELECT COUNT(*) FROM corpus WHERE wazifa IS NOT NULL").fetchone()[0]
     return f"{n:,} labelled segments, {len(known)} distinct wazaif"
+
+
+@check("waws read in the books")
+def waws_read(cur, args):
+    """waw_review.tsv must fit the corpus, and must follow its own rule.
+
+    A row names a waw by its place, the word as written and the corpus tag, so
+    a file that slipped a line or a corpus that changed shows here. The verdict
+    of a row has to be what verdict() makes of the four books beside it. A row
+    may go against that count, but only when its reason says so out loud."""
+    rows = read_review()
+    bad = []
+    places = [row["place"] for row in rows]
+    if places != sorted(set(places)):
+        bad.append("rows are double or out of order")
+    against = 0
+    for row in rows:
+        here = "%d:%d:%d" % row["place"]
+        segments = cur.execute(
+            "SELECT form_ar, form_bw, tag FROM corpus WHERE surah=? AND ayah=? "
+            "AND word=? ORDER BY segment", row["place"]).fetchall()
+        if sum(form in WAW and tag == row["tag"] for _ar, form, tag in segments) != 1:
+            bad.append(f"{here} has no waw with tag {row['tag']}")
+        if repair_markers("".join(ar for ar, _form, _tag in segments)) != row["vorm"]:
+            bad.append(f"{here} is not {row['vorm']}")
+        named = {row["oordeel"]} | {f for vote in row["votes"] for f in vote} - {PARENTHESIS}
+        if named - WAW_FUNCTIONS:
+            bad.append(f"{here} names an unknown function: {', '.join(sorted(named - WAW_FUNCTIONS))}")
+            continue
+        count = verdict(row["votes"], row["tag"])
+        says_so = row["reden"].startswith(AGAINST_COUNT)
+        against += says_so
+        if (row["oordeel"] != count) != says_so:
+            bad.append(f"{here}: the books come to {count}, the row says {row['oordeel']}"
+                       + (" and claims to go against them" if says_so else ""))
+    if bad:
+        raise Failed("; ".join(bad[:6]) + (f" and {len(bad) - 6} more" if len(bad) > 6 else ""))
+    changed = sum(row["oordeel"] != WAZIFA[row["tag"]] for row in rows)
+    return (f"{len(rows)} waws read, {changed} of them not as the corpus has it, "
+            f"{against} against the count of the books")
 
 
 @check("wazifa on content words")
@@ -1294,6 +1349,38 @@ DOC_FIGURES = [
         r"`riwaya_diff` — ([\d.,]+) rows over"]),
 ]
 
+def waw_figures(cur):
+    """What the documents say about the waw: how often it has each function,
+    how many were read in the four books, and how many of those changed; and
+    the README's totals of the functions that this reading moved."""
+    marks = ", ".join("'%s'" % form for form in WAW)
+    of_waw = "SELECT COUNT(*) FROM corpus WHERE form_bw IN (%s)" % marks
+    rows = read_review()
+    figures = [
+        ("waws in all", of_waw, [r"samen ([\d.,]+) voorkomens\s+van وَ"]),
+        ("waws read in the books", len(rows), [
+            r"`waw_review\.tsv` holds the ([\d.,]+) waws",
+            r"\*\*De functie van de waw\.\*\* Van ([\d.,]+) waws"]),
+        ("waws not as the corpus has them",
+         sum(row["oordeel"] != WAZIFA[row["tag"]] for row in rows), [
+            r"differs\s+from the tag's at ([\d.,]+) of them",
+            r"op ([\d.,]+) plekken\s+verbeterd na het nalezen"]),
+    ]
+    in_dutch = {"atf": "'atf", "istinafiyyah": "isti'naa?fiyya", "haliyyah": "haliyya",
+                "jarr": "qasam", "maiyyah": "ma'iyya"}
+    for function, name in in_dutch.items():
+        figures.append(("waw as " + function, of_waw + " AND wazifa = '%s'" % function,
+                        [r"vijf functies:[^:]*?%s\s+([\d.,]+)" % name]))
+    in_readme = {"atf": "coordinating conjunction", "istinafiyyah": "resumptive",
+                 "haliyyah": "circumstantial \\*waw\\*", "jarr": "preposition",
+                 "maiyyah": "\\*waw\\* of accompaniment", "zaidah": "redundant"}
+    for function, gloss in in_readme.items():
+        figures.append(("wazifa " + function,
+                        "SELECT COUNT(*) FROM corpus WHERE wazifa = '%s'" % function,
+                        [r"`%s` \(%s, ([\d.,]+)\)" % (function, gloss)]))
+    return figures
+
+
 # Every pair's places and farsh, in both documents' table shapes.
 # Three spellings per riwaya, because the three documents that carry a pair
 # table write the names three ways: docs/hafs-warsh.md is generated and uses
@@ -1832,7 +1919,7 @@ def document_figures(cur, args):
         if path.exists():
             docs[name] = path.read_text(encoding="utf-8")
 
-    checks = list(DOC_FIGURES)
+    checks = DOC_FIGURES + waw_figures(cur)
     if lane_attached(cur):
         checks += lane_figures(cur)
     totaal_gestapeld = sum(1 for ta, tb in cur.execute(

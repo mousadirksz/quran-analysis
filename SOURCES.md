@@ -325,6 +325,45 @@ The figures in the first three items come from a one-off comparison with the
 Alpheios TEI, which is not in this repository; the fourth is reproduced by
 `analyses.py` from the files that are.
 
+## 9. Four books of i'rab — the function of the waw
+
+Read, not loaded. The database holds no text of these books, only the function
+each of them gives to the waws in `waw_review.tsv`, one column per book.
+
+| Column | Work | Author | Edition |
+|---|---|---|---|
+| `safi` | *al-Jadwal fi i'rab al-Quran wa-sarfihi wa-bayanih* | Mahmud Safi | Damascus: Dar al-Rashid, and Beirut: Mu'assasat al-Iman, 3rd ed., 1416 AH / 1995, 16 vols |
+| `darwish` | *I'rab al-Quran wa-bayanuh* | Muhyi al-Din al-Darwish (d. 1403 AH) | Homs: Dar al-Irshad, 4th ed., 1415 AH, 10 vols |
+| `daas` | *I'rab al-Quran al-karim* | Ahmad 'Ubayd al-Da''as, Ahmad Muhammad Humaydan and Isma'il Mahmud al-Qasim | Damascus: Dar al-Munir and Dar al-Farabi, 1st ed., 1425 AH |
+| `muyassar` | *al-I'rab al-muyassar* | not named where the text was obtained | not named there |
+
+| | |
+|---|---|
+| **Obtained from** | the JSON files of https://github.com/spa5k/tafsir_api, commit `311a038`, directories `al-jadwal-fi-i-rab-al-quran`, `i-rab-al-quran-li-al-darwish`, `alrab-al-quran-li-da-as` and `al-i-rab-al-muyassar`, which take them from Tarteel's Quranic Universal Library |
+| **Editions according to** | al-Maktaba al-Shamila: https://shamela.ws/book/22916, https://shamela.ws/book/2163 and https://shamela.ws/book/23584 |
+| **File in this repo** | `waw_review.tsv`, written while reading |
+| **Loaded by** | `add_wazifa.py` → `corpus.wazifa` |
+
+Why these four: they parse every verse, where the older works comment on the
+verses that raise a question. They are modern, and they are not four independent
+opinions. *Al-I'rab al-muyassar* repeats al-Darwish in many verses nearly word
+for word, so a majority of three can be two.
+
+The column `reden` names older works where they were looked up: al-Naḥḥās (the
+table `irab`), al-Zamakhsharī (d. 538 AH), *al-Kashshaf*; al-ʿUkbarī (d. 616 AH),
+*al-Tibyan fi i'rab al-Quran*; al-Samīn al-Ḥalabī (d. 756 AH), *al-Durr
+al-masun*; al-Ālūsī (d. 1270 AH), *Ruh al-ma'ani*; and Ibn ʿĀshūr (d. 1393 AH),
+*al-Tahrir wa-l-tanwir*. The numbers are volume and page of the printed editions
+that the OpenITI texts follow (`Shamela0023627`, `Shamela0022928`,
+`Shamela0009057`, `Shamela0022835` and `Shamela0009776`).
+
+The rules come from Ibn Hisham (d. 761 AH), *Mughni al-labib* (ed. Mazin
+al-Mubarak and Muhammad 'Ali Hamd Allah, Damascus: Dar al-Fikr, 6th ed., 1985):
+the waw after a question hamza is 'atf for Sibawayhi and most grammarians
+(p. 22); before a noun, the waw of accompaniment is certain nowhere in the Quran
+(p. 471); a waw that follows an oath is 'atf, not an oath of its own, and the
+redundant waw is upheld by the Kufans, al-Akhfash and others (p. 473).
+
 ---
 
 ## Licences
@@ -334,7 +373,8 @@ the word glosses. Lane's Lexicon comes as a GPL v3 database built on a CC BY-SA
 3.0 US digitization of a public-domain book; Perseus asks, beyond the licence,
 that modifications to its XML be offered back to it. The OpenITI corpus is openly licensed for scholarly use and
 its texts are digitizations of printed editions of works long in the public
-domain. This repository redistributes the source texts unmodified under
+domain. The four books of section 9 are modern: this repository holds the
+functions they give, and none of their text. This repository redistributes the source texts unmodified under
 `sources/`, except where a file is noted above as normalised, in which case the
 normalisation is described and the keys and content are unaltered.
 
@@ -364,7 +404,7 @@ because a source states them. Each is reproducible from the scripts named.
 | What | How | Where |
 |---|---|---|
 | `corpus.kalima_type` | the corpus POS tag mapped to the classical ism / fi'l / harf classes, with interrogative and conditional words reclassified as asma' per (lemma, tag) | `add_kalima_type.py` |
-| `corpus.wazifa` | the classical function name for each POS tag (36 mappings) | `add_wazifa.py` |
+| `corpus.wazifa` | the classical function name for each POS tag (37 mappings); for the waws in `waw_review.tsv`, the function most of the four books of section 9 give | `add_wazifa.py`, `waw_review.tsv` |
 | pronoun `lemma` values | the corpus leaves the dama'ir unlemmatised; each is assigned the canonical detached pronoun of its person-gender-number cell | `add_damair_lemmas.py` |
 | `wujuh.surah` / `ayah` | the works cite a fragment and often a sura name; the verse is found by matching the fragment against the corpus text through several tiers, each recorded in `match_status` | `resolve_citations.py` |
 | `wujuh.root_ar` | inferred from the verses an entry cites: the root occurring in most of them whose letters match the headword, stored only when that test is passed | `add_wujuh.py` |
