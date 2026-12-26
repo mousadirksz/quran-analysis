@@ -14,7 +14,7 @@ import sys
 from add_wazifa import verdict
 
 A, I, H = ("atf",), ("istinafiyyah",), ("haliyyah",)
-OATH, TOGETHER, ASIDE = ("jarr",), ("maiyyah",), ("itiradiyyah",)
+OATH, TOGETHER, EMPHASIS, ASIDE = ("jarr",), ("maiyyah",), ("zaidah",), ("itiradiyyah",)
 SILENT = ()
 
 CASES = [
@@ -29,6 +29,7 @@ CASES = [
     ("86:2:1 as many for both: the corpus stands", (ASIDE, A, A, ASIDE), "CONJ", "atf"),
     ("20:72:9 a tie of halves: the corpus stands", (A + OATH, A + OATH, OATH, A + OATH), "CONJ", "atf"),
     ("91:15:1 three possibilities in one book", (H + I, A, H, A + H + I), "CONJ", "atf"),
+    ("25:60:7 a waw the books call redundant", (A + EMPHASIS, EMPHASIS, EMPHASIS, EMPHASIS), "CONJ", "zaidah"),
     ("2:253:35 SUP follows the books", (A, I, I, I), "SUP", "istinafiyyah"),
     ("5:104:17 SUP without a majority falls back on atf", (I, A + H, H, A + H), "SUP", "atf"),
     ("no book says anything", (SILENT,) * 4, "REM", "istinafiyyah"),

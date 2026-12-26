@@ -1367,10 +1367,10 @@ def waw_figures(cur):
             r"op ([\d.,]+) plekken\s+verbeterd na het nalezen"]),
     ]
     in_dutch = {"atf": "'atf", "istinafiyyah": "isti'naa?fiyya", "haliyyah": "haliyya",
-                "jarr": "qasam", "maiyyah": "ma'iyya"}
+                "jarr": "qasam", "maiyyah": "ma'iyya", "zaidah": "zaa?'ida"}
     for function, name in in_dutch.items():
         figures.append(("waw as " + function, of_waw + " AND wazifa = '%s'" % function,
-                        [r"vijf functies:[^:]*?%s\s+([\d.,]+)" % name]))
+                        [r"zes functies:[^:]*?%s\s+([\d.,]+)" % name]))
     in_readme = {"atf": "coordinating conjunction", "istinafiyyah": "resumptive",
                  "haliyyah": "circumstantial \\*waw\\*", "jarr": "preposition",
                  "maiyyah": "\\*waw\\* of accompaniment", "zaidah": "redundant"}
