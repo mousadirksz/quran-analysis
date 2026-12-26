@@ -77,20 +77,21 @@ draagt, is een passief -- vangt de tweede soort mee, dus de twee moeten eerst
 uit elkaar gehaald worden. Het corpus zelf corrigeren hoort niet in deze repo;
 wat wel kan is een correctielijst zoals `add_kalima_type.py` die per lemma heeft.
 
-**De functie van de waw.** Van 119 waws is de functie nagelezen in vier
-iʿrāb-boeken, en op 96 plekken week het corpus af (`waw_review.tsv`; README,
+**De functie van de waw.** Van 130 waws is de functie nagelezen in vier
+iʿrāb-boeken, en op 99 plekken week het corpus af (`waw_review.tsv`; README,
 `wazifa`). De andere waws van soera 1 en 78 tot en met 114 zijn met de boeken
-vergeleken en gaven geen reden om iets te veranderen. De overige 9.219 staan nog
-zoals het corpus ze geeft.
+vergeleken en gaven geen reden om iets te veranderen. De eden en de waws die
+maʿiyya of zāʾida zijn, zijn in de hele Qurʾān opgezocht. De overige 9.208 staan
+nog zoals het corpus ze geeft.
 
 Daar valt nog veel te doen. Een script dat de vier boeken doorzoekt, vond op
-5.045 van die plekken een antwoord in minstens drie boeken. Op 669 plekken
+5.039 van die plekken een antwoord in minstens drie boeken. Op 668 plekken
 noemen drie of meer boeken samen een andere functie dan het corpus:
 
 | het corpus | de boeken | plekken |
 |---|---|--:|
 | ʿaṭf | istiʾnāf | 315 |
-| istiʾnāf | ʿaṭf | 200 |
+| istiʾnāf | ʿaṭf | 199 |
 | ʿaṭf | ḥāl | 88 |
 | istiʾnāf | ḥāl | 38 |
 | ḥāl | ʿaṭf | 23 |

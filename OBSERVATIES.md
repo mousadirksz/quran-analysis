@@ -75,10 +75,10 @@ Alle overige meerduidigheid speelt binnen één klasse. De belangrijkste
 - **لَا**: nafiya 1.406, nahiya 332.
 - **إِلَّا**: hasr 558, istithnaa' 102.
 - **أَن**: masdariyya 578, mufassira 47.
-- **وَ** heeft vijf functies: 'atf 8.220, isti'naafiyya 1.031, haliyya 307,
-  **qasam 34** (harf jarr!) en ma'iyya 2 — samen 9.594 voorkomens van وَ en de
-  geassimileerde variant وَّ. De eerste drie zijn een schatting; zie `wazifa` in
-  `README.md`.
+- **وَ** heeft zes functies: 'atf 8.219, isti'naafiyya 1.030, haliyya 307,
+  **qasam 34** (harf jarr!), ma'iyya 3 en zaa'ida 1 — samen 9.594 voorkomens
+  van وَ en de geassimileerde variant وَّ. De eerste drie zijn een schatting; zie
+  `wazifa` in `README.md`.
 - **فَ**: isti'naafiyya 1.891, 'atf 517, jawaab ash-shart 350, zaa'ida 155,
   sababiyya 88.
 - **لَ/لِ**: laam al-jarr 2.451 naast laam at-tawkied 1.001, laam at-ta'liel

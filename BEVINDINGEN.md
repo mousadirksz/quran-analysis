@@ -163,9 +163,9 @@ telling niet eens als woord meetelt:
   (46 zelfstandige lemma's plus ~16 aangehechte), tegenover ~4.800 inhoudelijke
   lemma's.
 
-De وَ heeft in deze database vijf functies: 'atf 8.220, isti'nafiyya 1.031,
-haliyya 307, **qasam 34** (dan is het een *harf jarr*) en ma'iyya 2. Het corpus
-is de basis, op 96 plekken verbeterd na het nalezen van vier i'rab-boeken
+De وَ heeft in deze database zes functies: 'atf 8.219, isti'nafiyya 1.030,
+haliyya 307, **qasam 34** (dan is het een *harf jarr*), ma'iyya 3 en za'ida 1.
+Het corpus is de basis, op 99 plekken verbeterd na het nalezen van vier i'rab-boeken
 (README, `wazifa`). De eerste drie aantallen zijn een schatting: buiten de
 nagelezen plekken kiezen die boeken nog honderden keren anders dan het corpus.
 

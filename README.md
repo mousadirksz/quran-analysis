@@ -484,9 +484,9 @@ corpus tag one-to-one, which the corpus annotators assigned in context, so the
 label reflects the actual use in that verse. Only the waw has been read again in
 other books, see below the list:
 
-`jarr` (preposition, 13,012) · `atf` (coordinating conjunction, 9,493) ·
+`jarr` (preposition, 13,012) · `atf` (coordinating conjunction, 9,492) ·
 `tarif` (definite article, 8,377) · `mawsulah` (relative, 3,575) ·
-`istinafiyyah` (resumptive, 2,922) · `nafiyah` (negation, 2,688) ·
+`istinafiyyah` (resumptive, 2,921) · `nafiyah` (negation, 2,688) ·
 `nasikhah` (inna and its sisters, 2,283) · `tawkid` (emphatic, 1,244) ·
 `zarf_zaman` / `zarf_makan` (adverb of time / place, 1,166 / 669) ·
 `shartiyyah` (conditional, 1,049) · `istifhamiyyah` (interrogative, 946) ·
@@ -494,7 +494,7 @@ other books, see below the list:
 `tahqiq` (certainty *qad*, 414) · `nida` (vocative, 376) ·
 `jawab_shart` (apodosis *fa*, 350) · `nahiyah` (prohibitive, 332) ·
 `taliliyyah` (purpose *lam*, 319) · `haliyyah` (circumstantial *waw*, 307) ·
-`zaidah` (redundant, 176) · `kaffah` (preventive *maa*, 162) ·
+`zaidah` (redundant, 177) · `kaffah` (preventive *maa*, 162) ·
 `istiqbal` (future marker, 161) · `idrab` (retraction *bal*, 122) ·
 `istithnaiyyah` (exceptive *illa*, 104) · `ibtidaiyyah` (inceptive, 90) ·
 `sababiyyah` (causal *fa*, 88) · `amr` (imperative *lam*, 78) ·
@@ -502,39 +502,43 @@ other books, see below the list:
 `mufassirah` (explicative *an*, 47) · `jawab` (answer particle, 40) ·
 `tahdid` (exhortation, 40) · `fujaiyyah` (surprise *idha*, 35) ·
 `zajr` (aversion *kalla*, 33) · `taswiyah` (equalizing hamza, 6) ·
-`maiyyah` (*waw* of accompaniment, 2).
+`maiyyah` (*waw* of accompaniment, 3).
 
 **The function of the waw.** وَ couples (`atf`), opens a new sentence
 (`istinafiyyah`) or a clause of circumstance (`haliyyah`), opens an oath
-(`jarr`), or stands for "together with" (`maiyyah`). Which of these it is, the
-grammarians discuss verse by verse, and in places the corpus stands alone.
-`waw_review.tsv` holds the 119 waws that were read one by one in four complete
+(`jarr`), stands for "together with" (`maiyyah`), or adds emphasis without
+coupling anything (`zaidah`). Which of these it is, the grammarians discuss verse
+by verse, and in places the corpus stands alone.
+`waw_review.tsv` holds the 130 waws that were read one by one in four complete
 books of i'rab (`SOURCES.md`, section 9): a row has the function each book
 gives, the verdict, and where needed the reason. The function most of the books
 give wins, if at least two do; a second possibility in a book counts for less
 than its first, and a parenthetical waw (*i'tirad*) counts as `istinafiyyah`.
-Where the books do not settle it, the corpus' own label stays. `wazifa` differs
-from the tag's at 96 of them, and `tag` keeps what the corpus says:
+Where the books do not settle it, the corpus' own label stays. At three places it
+stays although the count goes the other way, because older grammarians weigh
+against the four; the file says so and why. `wazifa` differs from the tag's at 99 of them,
+and `tag` keeps what the corpus says:
 
 | Corpus tag | `wazifa` now | Places |
 |---|---|--:|
 | `SUP`, redundant | `atf` 53, `haliyyah` 5, `istinafiyyah` 1 | 59 |
-| `CONJ`, coordinating | `istinafiyyah` 11, `jarr` (an oath) 6, `haliyyah` 4 | 21 |
-| `REM`, resumptive | `atf` 10, `haliyyah` 5 | 15 |
+| `CONJ`, coordinating | `istinafiyyah` 11, `jarr` (an oath) 6, `haliyyah` 4, `maiyyah` 1, `zaidah` 1 | 23 |
+| `REM`, resumptive | `atf` 11, `haliyyah` 5 | 16 |
 | `COM`, accompaniment | `atf` 1 | 1 |
 
 What was covered: every waw of sura 1 and suras 78–114, and in the whole text
-every waw tagged `SUP`, `P` or `COM` and every waw with a noun behind it that
-two of the books call an oath. The rest has not been read, and there the books
-disagree with the corpus at several hundred places more; `OPENSTAAND.md` has
-the measurement. So take the totals of `atf`, `istinafiyyah` and `haliyyah` for
-the waw as an estimate, and the 34 oaths as counted.
+every waw tagged `SUP`, `P` or `COM` and every waw that two of the books would
+call an oath with a noun behind it, a waw of accompaniment or a redundant one.
+The rest has not been read, and there the books disagree with the corpus at
+several hundred places more; `OPENSTAAND.md` has the measurement. So take the
+totals of `atf`, `istinafiyyah` and `haliyyah` for the waw as an estimate, and
+the other three (34 oaths, 3 `maiyyah`, 1 `zaidah`) as counted.
 
-No waw is `zaidah` any more. None of the four books chooses that for one of the
-59 `SUP` waws, most of which follow a question hamza (أَوَلَمْ); Sibawayhi and most
-grammarians call that waw `atf`. The Kufans, who do know a redundant waw, find it
-elsewhere: in 39:73 وَفُتِحَتْ for instance, where the corpus and three of the four
-books have `atf`.
+None of the four books chooses `zaidah` for one of the 59 `SUP` waws, most of which
+follow a question hamza (أَوَلَمْ); Sibawayhi and most grammarians call that waw
+`atf`. The one waw that is `zaidah` now stands in 25:60, قَالُوا۟ وَمَا ٱلرَّحْمَٰنُ, where
+three of the four books say so. The Kufans find it at more places, 39:73 وَفُتِحَتْ
+for instance, where the corpus and three of the four books have `atf`.
 
 ### Table `wujuh` — 12,344 rows, one per (citation, verse) pair
 

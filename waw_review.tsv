@@ -6,6 +6,7 @@ surah	ayah	word	vorm	tag	safi	darwish	daas	muyassar	oordeel	reden
 2	154	11	وَلَٰكِن	SUP	haliyyah	haliyyah	atf	haliyyah	haliyyah	
 2	170	15	أَوَلَوْ	SUP	atf	haliyyah	haliyyah/istinafiyyah	haliyyah	haliyyah	
 2	225	7	وَلَٰكِن	SUP	atf	atf	atf	atf	atf	
+2	246	32	وَمَا	REM	zaidah/atf	atf	atf	atf	atf	
 2	253	35	وَلَٰكِنِ	SUP	atf	istinafiyyah	istinafiyyah	istinafiyyah	istinafiyyah	
 2	260	10	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
 3	67	7	وَلَٰكِن	SUP	atf	atf	atf	atf	atf	
@@ -15,12 +16,16 @@ surah	ayah	word	vorm	tag	safi	darwish	daas	muyassar	oordeel	reden
 4	157	14	وَلَٰكِن	SUP	atf	atf	atf	atf	atf	
 5	36	11	وَمِثْلَهُۥ	COM	atf	atf/maiyyah	atf	atf/maiyyah	atf	
 5	104	17	أَوَلَوْ	SUP	istinafiyyah	atf/haliyyah	haliyyah	atf/haliyyah	atf	geen functie haalt twee stemmen: ʿaṭf, zoals Sībawayhi en de meeste grammatici na de vraagletter (Ibn Hishām, Mughnī 22)
+6	27	10	وَلَا	CONJ	maiyyah	maiyyah	maiyyah	maiyyah	maiyyah	
 6	122	1	أَوَمَن	SUP	istinafiyyah	atf	atf	atf	atf	
 7	184	1	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
 7	185	1	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
+8	27	8	وَتَخُونُوٓا۟	CONJ	atf/maiyyah	maiyyah/atf	atf/maiyyah	maiyyah/atf	atf	gelijke stand: het corpus blijft staan
 9	126	1	أَوَلَا	SUP	atf	atf	atf	atf	atf	
 10	53	6	وَرَبِّىٓ	CONJ	jarr	jarr	jarr	jarr	jarr	
 10	71	22	وَشُرَكَآءَكُمْ	COM	atf	maiyyah	atf/maiyyah	maiyyah/atf	maiyyah	gelijke stand: het corpus blijft staan; Ibn Hishām (Mughnī 471) houdt beide open
+11	112	4	وَمَن	CONJ	atf/maiyyah	atf/maiyyah	maiyyah	atf/maiyyah	atf	gelijke stand: het corpus blijft staan
+12	15	10	وَأَوْحَيْنَآ	CONJ	istinafiyyah/zaidah	atf/zaidah	zaidah	istinafiyyah	atf	geen functie haalt twee stemmen: het corpus blijft staan; volgens de Kufiërs is de waw hier zāʾida (zo ook Ṣāfī in een noot)
 13	41	1	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
 14	44	18	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
 15	70	2	أَوَلَمْ	SUP	atf/zaidah	atf	atf	atf	atf	Ṣāfī noemt in een noot ook zāʾida
@@ -30,8 +35,10 @@ surah	ayah	word	vorm	tag	safi	darwish	daas	muyassar	oordeel	reden
 20	72	9	وَٱلَّذِى	CONJ	atf/jarr	atf/jarr	jarr	atf/jarr	atf	gelijke stand: het corpus blijft staan; al-Zajjāj (bij al-Naḥḥās), al-Zamakhsharī (3/77) en al-Samīn (8/77) zetten ʿaṭf voorop
 20	133	7	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
 21	30	1	أَوَلَمْ	SUP	istinafiyyah	atf	atf	atf	atf	
+25	60	7	وَمَا	CONJ	atf/zaidah	zaidah	zaidah	zaidah	zaidah	Ibn ʿĀshūr 19/62: ʿaṭf, een antwoord op wat er tegen hen gezegd is
 26	7	1	أَوَلَمْ	SUP	atf/istinafiyyah	atf	istinafiyyah	atf	atf	
 26	30	2	أَوَلَوْ	SUP	haliyyah	haliyyah	haliyyah	haliyyah	haliyyah	
+26	36	3	وَأَخَاهُ	CONJ	atf	maiyyah/atf	maiyyah	atf/maiyyah	atf	gelijke stand: het corpus blijft staan
 26	197	1	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
 28	48	13	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
 28	57	9	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
@@ -53,8 +60,11 @@ surah	ayah	word	vorm	tag	safi	darwish	daas	muyassar	oordeel	reden
 36	77	1	أَوَلَمْ	SUP	istinafiyyah	atf	atf	atf	atf	
 36	81	1	أَوَلَيْسَ	SUP	atf	atf	istinafiyyah	atf	atf	
 37	17	1	أَوَءَابَآؤُنَا	SUP	atf	atf	atf	atf	atf	
+37	115	2	وَقَوْمَهُمَا	CONJ	atf	maiyyah/atf	maiyyah	maiyyah/atf	atf	tegen de telling in blijft het corpus staan: vóór een naamwoord is wāw al-maʿiyya nergens in de Qurʾān zeker (Ibn Hishām, Mughnī 471), en dezelfde zin in 37:76 en 37:134 lezen de boeken als ʿaṭf
+37	161	2	وَمَا	CONJ	atf	maiyyah	maiyyah	maiyyah/atf	atf	tegen de telling in blijft het corpus staan: al-ʿUkbarī (2/1094) noemt ‘samen met’ hier zwak, al-Samīn (9/335) zet ʿaṭf voorop, en vóór een naamwoord is wāw al-maʿiyya nergens zeker (Ibn Hishām, Mughnī 471)
 39	43	8	أَوَلَوْ	SUP	haliyyah	haliyyah	haliyyah	haliyyah	haliyyah	
 39	52	1	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
+39	73	11	وَفُتِحَتْ	CONJ	atf/haliyyah/zaidah	atf	haliyyah	atf	atf	volgens de Kufiërs en al-Akhfash is de waw hier zāʾida (Ibn Hishām, Mughnī 473)
 40	21	1	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
 40	50	2	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
 41	15	13	أَوَلَمْ	SUP	atf	atf	atf	atf	atf	
@@ -69,6 +79,7 @@ surah	ayah	word	vorm	tag	safi	darwish	daas	muyassar	oordeel	reden
 52	1	1	وَٱلطُّورِ	CONJ	jarr	jarr	jarr	jarr	jarr	
 56	48	1	أَوَءَابَآؤُنَا	SUP	atf	atf	atf	atf	atf	
 67	19	1	أَوَلَمْ	SUP	atf	atf	istinafiyyah	atf	atf	
+73	11	2	وَٱلْمُكَذِّبِينَ	CONJ	atf/maiyyah	maiyyah/atf	maiyyah	atf	atf	gelijke stand: het corpus blijft staan
 74	33	1	وَٱلَّيْلِ	CONJ	atf	jarr	atf	jarr	atf	gelijke stand: het corpus blijft staan; de waw na een eed is ʿaṭf (Ibn Hishām, Mughnī 473)
 74	34	1	وَٱلصُّبْحِ	CONJ	atf	jarr	atf	jarr	atf	gelijke stand: het corpus blijft staan; de waw na een eed is ʿaṭf (Ibn Hishām, Mughnī 473)
 78	19	1	وَفُتِحَتِ	CONJ	atf	atf/haliyyah	atf	atf	atf	

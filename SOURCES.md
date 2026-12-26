@@ -349,7 +349,8 @@ verses that raise a question. They are modern, and they are not four independent
 opinions. *Al-I'rab al-muyassar* repeats al-Darwish in many verses nearly word
 for word, so a majority of three can be two.
 
-The column `reden` names older works where they were looked up: al-Naḥḥās (the
+The column `reden` names older works where they were looked up. It also marks the
+places where the corpus stands against the count of the four. Named are al-Naḥḥās (the
 table `irab`), al-Zamakhsharī (d. 538 AH), *al-Kashshaf*; al-ʿUkbarī (d. 616 AH),
 *al-Tibyan fi i'rab al-Quran*; al-Samīn al-Ḥalabī (d. 756 AH), *al-Durr
 al-masun*; al-Ālūsī (d. 1270 AH), *Ruh al-ma'ani*; and Ibn ʿĀshūr (d. 1393 AH),
